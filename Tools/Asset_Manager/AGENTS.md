@@ -1,15 +1,18 @@
 # Asset Manager Studio (Tools/Asset_Manager)
 
-# Feedback From User
-You did well, the app looks good but most importantly it functions 
-
-Couple small changes needed and it merits the behavior correction protocol.
-
-1. header row is for the title the hamburger menu button and sometimes the settings cog, so that is a violation everything should be on the toolbar so all of the side bars. 
-
-2. Even though the header stuff isn't the wrong place, The stuff you did add did not horizontally scroll on overflow, before that's a violation of the behavioral protocol and needs correction. 
-
-3. whenever dealing with tables of different types of anything right now we're dealing with image assets but there are different types, so going forward we need a couple box above all tables to filter the table view from different types of what we're looking at. Right now I think we have sprites and visual effects, A combo box with "all" as the first option and VFX and Sprites is needed.
+## UI Architecture & Layout Invariants (Behavior Correction Protocol)
+- **Header Row Law**: The top sticky header row (`.app-header`) is strictly reserved for:
+  1. Title and format badge (`.brand-title`)
+  2. Hamburger drawer toggle button (`#btnDrawerToggle`)
+  3. Settings cog icon button (`#btnSettingsCog`)
+  - NEVER place general actions, refresh buttons, or compilation buttons in the header row.
+- **Toolbar Horizontal Overflow Invariant**: Every toolbar, docked action row, and button container MUST support horizontal scrolling on viewport overflow:
+  - Must include `overflow-x: auto; white-space: nowrap; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin;`.
+  - Wrapping or overflowing off-screen without horizontal scrolling is strictly prohibited.
+- **Table Category Combobox Filter Rule**: Whenever presenting tables of different record or asset types:
+  - A category combo box (`<select class="form-select filter-combobox">`) MUST be placed above the table in the content box header or toolbar.
+  - The first option MUST be `"all"` (`All`), followed by domain categories (e.g. `vfx` [VFX], `sprites` [Sprites]).
+  - The table filter logic must reactively update table rows and item count badges on change.
 
 
 

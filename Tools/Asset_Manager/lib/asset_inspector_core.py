@@ -243,10 +243,22 @@ def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
                     except Exception:
                         pass
 
+                # Determine category
+                category = "sprites"
+                if metadata.get("category"):
+                    category = str(metadata["category"]).lower()
+                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["vfx", "effect", "slash", "spark", "explosion", "magic", "fire", "ice", "thunder"]):
+                    category = "vfx"
+                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["tile", "ground", "wall", "floor"]):
+                    category = "tiles"
+                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["audio", "sound", "sfx", "bgm", "music"]):
+                    category = "audio"
+
                 discovered_assets.append({
                     "file_name": file_name,
                     "base_name": base_name,
                     "extension": ext,
+                    "category": category,
                     "full_path": full_path,
                     "size_bytes": stat_info.st_size,
                     "modified_timestamp": stat_info.st_mtime,
@@ -305,10 +317,17 @@ def compare_assets(source_assets: List[Dict[str, Any]], game_assets: List[Dict[s
                 status_label = "Different Content"
                 diff_detail = f"Hashes differ (Source: {src_hash[:8]} vs Game: {game_hash[:8]})."
 
+        category = "sprites"
+        if game_match and game_match.get("category"):
+            category = game_match["category"]
+        elif src_item.get("category"):
+            category = src_item["category"]
+
         comparison_results.append({
             "file_name": file_name,
             "base_name": base_name,
             "extension": src_item["extension"],
+            "category": category,
             "source_info": src_item,
             "game_info": game_match,
             "status": status,

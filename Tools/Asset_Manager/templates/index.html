@@ -135,7 +135,13 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .app-sidebar.collapsed {
+      width: 0;
+      overflow: hidden;
+      border-right: none;
     }
 
     .nav-list {
@@ -200,19 +206,47 @@
       display: flex;
       flex-direction: row;
       flex-wrap: nowrap;
+      align-items: center;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+      scrollbar-width: thin;
       gap: 8px;
-      padding-bottom: 4px;
+      padding: 6px 2px 10px 2px;
       border-bottom: 1px solid var(--border-color);
+      min-width: 0;
+    }
+
+    .fw-docked-toolbar::-webkit-scrollbar,
+    .fw-confirm-toolbar::-webkit-scrollbar,
+    .content-box-header::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .fw-docked-toolbar::-webkit-scrollbar-thumb,
+    .fw-confirm-toolbar::-webkit-scrollbar-thumb,
+    .content-box-header::-webkit-scrollbar-thumb {
+      background: var(--border-focus);
+      border-radius: 2px;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-color);
+      margin: 0 4px;
+      flex-shrink: 0;
     }
 
     .fw-confirm-toolbar {
       display: flex;
       flex-direction: row;
       flex-wrap: nowrap;
+      align-items: center;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+      scrollbar-width: thin;
       gap: 10px;
       padding-top: 12px;
       border-top: 1px solid var(--border-color);
@@ -269,12 +303,50 @@
     }
 
     .content-box-header {
-      padding: 12px 16px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      min-width: 0;
+    }
+
+    .table-filter-combobox-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .filter-combo-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-select {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      outline: none;
+      min-height: 30px;
+    }
+
+    .form-select:focus {
+      border-color: var(--accent-crimson);
     }
 
     .box-title {
@@ -520,15 +592,14 @@
   <!-- Top Sticky Navigation Bar -->
   <header class="app-header">
     <div style="display: flex; align-items: center; gap: 10px;">
-      <button id="btnDrawerToggle" class="btn btn-icon" style="display: none;" title="Toggle Menu">☰</button>
+      <button id="btnDrawerToggle" class="btn btn-icon" title="Toggle Navigation Sidebar">☰</button>
       <div class="brand-title">
         <span>ASSET MANAGER</span>
         <span class="brand-badge">BEJSON 105</span>
       </div>
     </div>
     <div class="header-actions">
-      <button id="btnQuickRefresh" class="btn" title="Refresh Asset Scans">↻ Refresh</button>
-      <button id="btnRecompile" class="btn btn-primary" title="Recompile Standalone Engine Bundle">⚡ Recompile Engine</button>
+      <button id="btnSettingsCog" class="btn btn-icon" title="Settings & Configuration">⚙</button>
     </div>
   </header>
 
@@ -570,8 +641,11 @@
       <!-- VIEW 1: DIFF & IMPORT                      -->
       <!-- ========================================== -->
       <section id="view-diff" class="view-page active">
-        <!-- Top Feature Action Toolbar -->
+        <!-- Top Feature Action Toolbar (Horizontally Scrolling on Overflow) -->
         <div class="fw-docked-toolbar">
+          <button id="btnQuickRefresh" class="btn" title="Refresh Asset Scans">↻ Refresh</button>
+          <button id="btnRecompile" class="btn btn-primary" title="Recompile Standalone Engine Bundle">⚡ Recompile Engine</button>
+          <div class="toolbar-divider"></div>
           <button id="btnFilterAll" class="btn active-filter">All Items</button>
           <button id="btnFilterNew" class="btn">New Only</button>
           <button id="btnFilterUpdate" class="btn">Updates Only</button>
@@ -601,8 +675,18 @@
         <!-- Comparison Table Box -->
         <div class="content-box">
           <div class="content-box-header">
-            <span class="box-title">Asset Comparison Ledger</span>
-            <span id="diffItemsCount" class="box-badge">0 Assets</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="box-title">Asset Comparison Ledger</span>
+              <span id="diffItemsCount" class="box-badge">0 Assets</span>
+            </div>
+            <div class="table-filter-combobox-wrapper">
+              <label for="cmbDiffCategory" class="filter-combo-label">Type:</label>
+              <select id="cmbDiffCategory" class="form-select filter-combobox">
+                <option value="all">All</option>
+                <option value="vfx">VFX</option>
+                <option value="sprites">Sprites</option>
+              </select>
+            </div>
           </div>
           <div class="fw-table-scroll">
             <table class="data-table">
@@ -610,6 +694,7 @@
                 <tr>
                   <th style="width: 32px;"><input type="checkbox" id="chkSelectAll"></th>
                   <th>Asset File</th>
+                  <th>Category</th>
                   <th>Status</th>
                   <th>Format</th>
                   <th>Base64 Data</th>
@@ -618,7 +703,7 @@
                 </tr>
               </thead>
               <tbody id="diffTableBody">
-                <tr><td colspan="7" style="text-align: center; color: var(--text-dim);">Loading comparison data...</td></tr>
+                <tr><td colspan="8" style="text-align: center; color: var(--text-dim);">Loading comparison data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -640,17 +725,23 @@
       <!-- ========================================== -->
       <section id="view-game" class="view-page">
         <div class="fw-docked-toolbar">
-          <button class="btn game-cat-filter active" data-cat="all">All Categories</button>
-          <button class="btn game-cat-filter" data-cat="sprites">Sprites</button>
-          <button class="btn game-cat-filter" data-cat="vfx">VFX</button>
-          <button class="btn game-cat-filter" data-cat="tiles">Tiles</button>
-          <button class="btn game-cat-filter" data-cat="audio">Audio</button>
+          <button id="btnGameRefresh" class="btn" title="Refresh Game Assets">↻ Refresh</button>
         </div>
 
         <div class="content-box">
           <div class="content-box-header">
-            <span class="box-title">Installed Game Assets</span>
-            <span id="gameTotalCount" class="box-badge">0 Assets</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="box-title">Installed Game Assets</span>
+              <span id="gameTotalCount" class="box-badge">0 Assets</span>
+            </div>
+            <div class="table-filter-combobox-wrapper">
+              <label for="cmbGameCategory" class="filter-combo-label">Type:</label>
+              <select id="cmbGameCategory" class="form-select filter-combobox">
+                <option value="all">All</option>
+                <option value="vfx">VFX</option>
+                <option value="sprites">Sprites</option>
+              </select>
+            </div>
           </div>
           <div class="fw-table-scroll">
             <table class="data-table">
@@ -677,16 +768,31 @@
       <!-- VIEW 3: SOURCE DROPZONE ASSETS             -->
       <!-- ========================================== -->
       <section id="view-source" class="view-page">
+        <div class="fw-docked-toolbar">
+          <button id="btnSourceRefresh" class="btn" title="Refresh Source Dropzone">↻ Refresh</button>
+        </div>
+
         <div class="content-box">
           <div class="content-box-header">
-            <span class="box-title">Export Dropzone Inventory</span>
-            <span id="sourceTotalCount" class="box-badge">0 Assets</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="box-title">Export Dropzone Inventory</span>
+              <span id="sourceTotalCount" class="box-badge">0 Assets</span>
+            </div>
+            <div class="table-filter-combobox-wrapper">
+              <label for="cmbSourceCategory" class="filter-combo-label">Type:</label>
+              <select id="cmbSourceCategory" class="form-select filter-combobox">
+                <option value="all">All</option>
+                <option value="vfx">VFX</option>
+                <option value="sprites">Sprites</option>
+              </select>
+            </div>
           </div>
           <div class="fw-table-scroll">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Asset File</th>
+                  <th>Category</th>
                   <th>Format</th>
                   <th>Size</th>
                   <th>Base64 Available</th>
@@ -695,7 +801,7 @@
                 </tr>
               </thead>
               <tbody id="sourceTableBody">
-                <tr><td colspan="6" style="text-align: center; color: var(--text-dim);">Scanning source dropzone...</td></tr>
+                <tr><td colspan="7" style="text-align: center; color: var(--text-dim);">Scanning source dropzone...</td></tr>
               </tbody>
             </table>
           </div>
@@ -774,7 +880,10 @@
       diffData: [],
       gameAssets: [],
       sourceAssets: [],
-      currentFilter: 'all'
+      currentFilter: 'all',
+      diffCategoryFilter: 'all',
+      gameCategoryFilter: 'all',
+      sourceCategoryFilter: 'all'
     };
 
     // DOM Elements
@@ -789,6 +898,8 @@
       btnImportSelected: document.getElementById('btnImportSelected'),
       btnImportAllNew: document.getElementById('btnImportAllNew'),
       btnQuickRefresh: document.getElementById('btnQuickRefresh'),
+      btnGameRefresh: document.getElementById('btnGameRefresh'),
+      btnSourceRefresh: document.getElementById('btnSourceRefresh'),
       btnRecompile: document.getElementById('btnRecompile'),
       btnSaveConfig: document.getElementById('btnSaveConfig'),
       btnResetConfig: document.getElementById('btnResetConfig'),
@@ -803,32 +914,40 @@
       btnCopyBase64: document.getElementById('btnCopyBase64'),
       toastBanner: document.getElementById('toastBanner'),
       btnDrawerToggle: document.getElementById('btnDrawerToggle'),
+      btnSettingsCog: document.getElementById('btnSettingsCog'),
       appSidebar: document.getElementById('appSidebar'),
-      drawerBackdrop: document.getElementById('drawerBackdrop')
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      cmbDiffCategory: document.getElementById('cmbDiffCategory'),
+      cmbGameCategory: document.getElementById('cmbGameCategory'),
+      cmbSourceCategory: document.getElementById('cmbSourceCategory')
     };
 
-    // Responsive Drawer Controls
-    function checkViewport() {
-      if (window.innerWidth <= 768) {
-        elements.btnDrawerToggle.style.display = 'inline-flex';
-      } else {
-        elements.btnDrawerToggle.style.display = 'none';
-        elements.appSidebar.classList.remove('open');
-        elements.drawerBackdrop.classList.remove('open');
-      }
-    }
-    window.addEventListener('resize', checkViewport);
-    checkViewport();
-
+    // Sidebar & Drawer Controls
     elements.btnDrawerToggle.addEventListener('click', () => {
-      elements.appSidebar.classList.toggle('open');
-      elements.drawerBackdrop.classList.toggle('open');
+      if (window.innerWidth <= 768) {
+        elements.appSidebar.classList.toggle('open');
+        elements.drawerBackdrop.classList.toggle('open');
+      } else {
+        elements.appSidebar.classList.toggle('collapsed');
+      }
     });
 
     elements.drawerBackdrop.addEventListener('click', () => {
       elements.appSidebar.classList.remove('open');
       elements.drawerBackdrop.classList.remove('open');
     });
+
+    // Settings Cog button navigates to config tab
+    if (elements.btnSettingsCog) {
+      elements.btnSettingsCog.addEventListener('click', () => {
+        elements.navItems.forEach(i => i.classList.remove('active'));
+        elements.views.forEach(v => v.classList.remove('active'));
+        const configNav = Array.from(elements.navItems).find(i => i.getAttribute('data-view') === 'view-config');
+        if (configNav) configNav.classList.add('active');
+        const configView = document.getElementById('view-config');
+        if (configView) configView.classList.add('active');
+      });
+    }
 
     // Navigation Switcher
     elements.navItems.forEach(item => {
@@ -904,7 +1023,7 @@
         const res = await fetch('/api/diff');
         const data = await res.json();
         if (!data.valid) {
-          elements.diffTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-amber);">${data.error}</td></tr>`;
+          elements.diffTableBody.innerHTML = `<tr><td colspan="8" style="color: var(--accent-amber);">${data.error}</td></tr>`;
           return;
         }
 
@@ -913,24 +1032,32 @@
         document.getElementById('metricGameCount').textContent = data.counts.total_game;
         document.getElementById('metricNewCount').textContent = data.counts.new;
         document.getElementById('metricUpdateCount').textContent = data.counts.newer_in_source;
-        document.getElementById('diffItemsCount').textContent = `${state.diffData.length} Assets`;
 
         renderDiffTable();
       } catch (err) {
-        elements.diffTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
+        elements.diffTableBody.innerHTML = `<tr><td colspan="8" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
       }
     }
 
     function renderDiffTable() {
       const filtered = state.diffData.filter(item => {
-        if (state.currentFilter === 'new') return item.status === 'NEW';
-        if (state.currentFilter === 'update') return item.status === 'NEWER_IN_SOURCE';
-        if (state.currentFilter === 'identical') return item.status === 'IDENTICAL';
+        // Status filter
+        if (state.currentFilter === 'new' && item.status !== 'NEW') return false;
+        if (state.currentFilter === 'update' && item.status !== 'NEWER_IN_SOURCE') return false;
+        if (state.currentFilter === 'identical' && item.status !== 'IDENTICAL') return false;
+
+        // Combobox Category filter (all, vfx, sprites)
+        if (state.diffCategoryFilter !== 'all') {
+          const cat = (item.category || '').toLowerCase();
+          if (cat !== state.diffCategoryFilter) return false;
+        }
         return true;
       });
 
+      document.getElementById('diffItemsCount').textContent = `${filtered.length} of ${state.diffData.length} Assets`;
+
       if (!filtered.length) {
-        elements.diffTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-dim);">No assets match active filter.</td></tr>';
+        elements.diffTableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-dim);">No assets match active filter.</td></tr>';
         return;
       }
 
@@ -947,6 +1074,7 @@
           <tr>
             <td><input type="checkbox" class="chk-diff-item" value="${item.file_name}"></td>
             <td><strong>${item.file_name}</strong></td>
+            <td><span class="badge" style="background: var(--bg-subtle);">${item.category || 'sprites'}</span></td>
             <td><span class="badge ${badgeClass}">${item.status_label}</span></td>
             <td>${item.extension.toUpperCase()}</td>
             <td>${b64Badge}</td>
@@ -976,10 +1104,36 @@
     }
 
     // Diff filter buttons
-    document.getElementById('btnFilterAll').addEventListener('click', () => { state.currentFilter = 'all'; renderDiffTable(); });
-    document.getElementById('btnFilterNew').addEventListener('click', () => { state.currentFilter = 'new'; renderDiffTable(); });
-    document.getElementById('btnFilterUpdate').addEventListener('click', () => { state.currentFilter = 'update'; renderDiffTable(); });
-    document.getElementById('btnFilterIdentical').addEventListener('click', () => { state.currentFilter = 'identical'; renderDiffTable(); });
+    document.getElementById('btnFilterAll').addEventListener('click', () => {
+      document.querySelectorAll('.fw-docked-toolbar .btn').forEach(b => b.classList.remove('active-filter'));
+      document.getElementById('btnFilterAll').classList.add('active-filter');
+      state.currentFilter = 'all';
+      renderDiffTable();
+    });
+    document.getElementById('btnFilterNew').addEventListener('click', () => {
+      document.querySelectorAll('.fw-docked-toolbar .btn').forEach(b => b.classList.remove('active-filter'));
+      document.getElementById('btnFilterNew').classList.add('active-filter');
+      state.currentFilter = 'new';
+      renderDiffTable();
+    });
+    document.getElementById('btnFilterUpdate').addEventListener('click', () => {
+      document.querySelectorAll('.fw-docked-toolbar .btn').forEach(b => b.classList.remove('active-filter'));
+      document.getElementById('btnFilterUpdate').classList.add('active-filter');
+      state.currentFilter = 'update';
+      renderDiffTable();
+    });
+    document.getElementById('btnFilterIdentical').addEventListener('click', () => {
+      document.querySelectorAll('.fw-docked-toolbar .btn').forEach(b => b.classList.remove('active-filter'));
+      document.getElementById('btnFilterIdentical').classList.add('active-filter');
+      state.currentFilter = 'identical';
+      renderDiffTable();
+    });
+
+    // Combobox filter for Diff Table
+    elements.cmbDiffCategory.addEventListener('change', (e) => {
+      state.diffCategoryFilter = e.target.value.toLowerCase();
+      renderDiffTable();
+    });
 
     // Select All Checkbox
     elements.chkSelectAll.addEventListener('change', (e) => {
@@ -1028,7 +1182,7 @@
       executeImport(newItems);
     });
 
-    // Fetch Game Inventory
+    // Fetch and Render Game Inventory
     async function fetchGameAssets() {
       try {
         const res = await fetch('/api/game/assets');
@@ -1039,50 +1193,105 @@
         }
 
         state.gameAssets = data.assets || [];
-        document.getElementById('gameTotalCount').textContent = `${state.gameAssets.length} Assets`;
-
-        elements.gameTableBody.innerHTML = state.gameAssets.map(item => `
-          <tr>
-            <td><strong>${item.file_name}</strong></td>
-            <td><span class="badge" style="background: var(--bg-subtle);">${item.category}</span></td>
-            <td>${Math.round(item.size_bytes / 1024)} KB</td>
-            <td>${item.is_in_manifest ? '<span style="color: var(--accent-green);">Yes</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
-            <td>${item.has_base64_data_uri ? '<span class="badge badge-b64">Embedded</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
-            <td style="font-size: 10px; color: var(--text-dim);">${item.sha256 ? item.sha256.substring(0, 16) + '...' : '-'}</td>
-            <td><button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPreviewModal('${item.file_name}', '/api/view/game/${item.relative_path}')">View</button></td>
-          </tr>
-        `).join('');
+        renderGameTable();
       } catch (err) {
         elements.gameTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
       }
     }
 
-    // Fetch Source Inventory
+    function renderGameTable() {
+      const filtered = state.gameAssets.filter(item => {
+        if (state.gameCategoryFilter !== 'all') {
+          const cat = (item.category || '').toLowerCase();
+          if (cat !== state.gameCategoryFilter) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('gameTotalCount').textContent = `${filtered.length} of ${state.gameAssets.length} Assets`;
+
+      if (!filtered.length) {
+        elements.gameTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-dim);">No game assets match active filter.</td></tr>';
+        return;
+      }
+
+      elements.gameTableBody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${item.file_name}</strong></td>
+          <td><span class="badge" style="background: var(--bg-subtle);">${item.category}</span></td>
+          <td>${Math.round(item.size_bytes / 1024)} KB</td>
+          <td>${item.is_in_manifest ? '<span style="color: var(--accent-green);">Yes</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
+          <td>${item.has_base64_data_uri ? '<span class="badge badge-b64">Embedded</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
+          <td style="font-size: 10px; color: var(--text-dim);">${item.sha256 ? item.sha256.substring(0, 16) + '...' : '-'}</td>
+          <td><button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPreviewModal('${item.file_name}', '/api/view/game/${item.relative_path}')">View</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // Combobox filter for Game Table
+    elements.cmbGameCategory.addEventListener('change', (e) => {
+      state.gameCategoryFilter = e.target.value.toLowerCase();
+      renderGameTable();
+    });
+
+    if (elements.btnGameRefresh) {
+      elements.btnGameRefresh.addEventListener('click', fetchGameAssets);
+    }
+
+    // Fetch and Render Source Inventory
     async function fetchSourceAssets() {
       try {
         const res = await fetch('/api/source/assets');
         const data = await res.json();
         if (!data.valid) {
-          elements.sourceTableBody.innerHTML = `<tr><td colspan="6" style="color: var(--accent-amber);">${data.error}</td></tr>`;
+          elements.sourceTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-amber);">${data.error}</td></tr>`;
           return;
         }
 
         state.sourceAssets = data.assets || [];
-        document.getElementById('sourceTotalCount').textContent = `${state.sourceAssets.length} Assets`;
-
-        elements.sourceTableBody.innerHTML = state.sourceAssets.map(item => `
-          <tr>
-            <td><strong>${item.file_name}</strong></td>
-            <td>${item.extension.toUpperCase()}</td>
-            <td>${Math.round(item.size_bytes / 1024)} KB</td>
-            <td>${item.has_base64_file ? '<span class="badge badge-b64">Ready</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
-            <td style="font-size: 11px; color: var(--text-muted);">${item.modified_iso ? item.modified_iso.substring(0, 19) : '-'}</td>
-            <td><button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPreviewModal('${item.file_name}', '/api/view/source/${item.file_name}', '${item.base64_preview || ''}')">View</button></td>
-          </tr>
-        `).join('');
+        renderSourceTable();
       } catch (err) {
-        elements.sourceTableBody.innerHTML = `<tr><td colspan="6" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
+        elements.sourceTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
       }
+    }
+
+    function renderSourceTable() {
+      const filtered = state.sourceAssets.filter(item => {
+        if (state.sourceCategoryFilter !== 'all') {
+          const cat = (item.category || '').toLowerCase();
+          if (cat !== state.sourceCategoryFilter) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('sourceTotalCount').textContent = `${filtered.length} of ${state.sourceAssets.length} Assets`;
+
+      if (!filtered.length) {
+        elements.sourceTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-dim);">No source assets match active filter.</td></tr>';
+        return;
+      }
+
+      elements.sourceTableBody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${item.file_name}</strong></td>
+          <td><span class="badge" style="background: var(--bg-subtle);">${item.category || 'sprites'}</span></td>
+          <td>${item.extension.toUpperCase()}</td>
+          <td>${Math.round(item.size_bytes / 1024)} KB</td>
+          <td>${item.has_base64_file ? '<span class="badge badge-b64">Ready</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
+          <td style="font-size: 11px; color: var(--text-muted);">${item.modified_iso ? item.modified_iso.substring(0, 19) : '-'}</td>
+          <td><button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPreviewModal('${item.file_name}', '/api/view/source/${item.file_name}', '${item.base64_preview || ''}')">View</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // Combobox filter for Source Table
+    elements.cmbSourceCategory.addEventListener('change', (e) => {
+      state.sourceCategoryFilter = e.target.value.toLowerCase();
+      renderSourceTable();
+    });
+
+    if (elements.btnSourceRefresh) {
+      elements.btnSourceRefresh.addEventListener('click', fetchSourceAssets);
     }
 
     // Preview Modal Controls
