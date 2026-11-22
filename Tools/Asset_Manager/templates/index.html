@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Asset Manager Studio · BEJSON 105</title>
+  <style>
+    :root {
+      --bg-canvas: #09090b;
+      --bg-surface: #121215;
+      --bg-subtle: #18181b;
+      --border-color: #27272a;
+      --border-focus: #3f3f46;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent-crimson: #de2626;
+      --accent-crimson-hover: #ef4444;
+      --accent-green: #10b981;
+      --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 100vw;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Sticky App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(18, 18, 21, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      height: 52px;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: var(--accent-crimson);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .btn:hover {
+      background: var(--border-color);
+      border-color: var(--border-focus);
+    }
+
+    .btn-primary {
+      background: var(--accent-crimson);
+      border-color: var(--accent-crimson);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-crimson-hover);
+      border-color: var(--accent-crimson-hover);
+    }
+
+    .btn-icon {
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    /* Main Layout */
+    .app-layout {
+      display: flex;
+      flex: 1;
+      position: relative;
+    }
+
+    /* Sidebar Navigation */
+    .app-sidebar {
+      width: 240px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: rgba(222, 38, 38, 0.12);
+      border-left: 3px solid var(--accent-crimson);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      font-size: 14px;
+      width: 18px;
+      text-align: center;
+    }
+
+    /* Backdrop scrim for mobile drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 40;
+    }
+
+    /* Main Viewport Content */
+    .app-viewport {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Toolbars (Horizontally scrolling on overflow) */
+    .fw-docked-toolbar {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .fw-confirm-toolbar {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 12px;
+    }
+
+    /* Tab Page Views */
+    .view-page {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view-page.active {
+      display: flex;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Content Cards & Tables */
+    .content-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .content-box-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .box-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .box-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Horizontal scroll table container */
+    .fw-table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    table.data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-new {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .badge-update {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .badge-identical {
+      background: rgba(113, 113, 122, 0.15);
+      border: 1px solid var(--text-dim);
+      color: var(--text-muted);
+    }
+
+    .badge-b64 {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* Forms */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-group:last-child {
+      border-bottom: none;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .form-input {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      width: 100%;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-crimson);
+    }
+
+    /* Asset Preview Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .preview-canvas-box {
+      width: 100%;
+      min-height: 200px;
+      background: #000;
+      border: 1px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border-radius: 4px;
+    }
+
+    .preview-canvas-box img {
+      max-width: 100%;
+      max-height: 320px;
+      image-rendering: pixelated;
+    }
+
+    .b64-textarea {
+      width: 100%;
+      height: 90px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 4px;
+      resize: vertical;
+      word-break: break-all;
+    }
+
+    /* Notification Banner */
+    .toast-banner {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 120;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-crimson);
+      padding: 10px 14px;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      font-size: 12px;
+      display: none;
+      max-width: 380px;
+    }
+
+    /* Mobile Responsive Rules (<= 768px) */
+    @media (max-width: 768px) {
+      .app-sidebar {
+        position: fixed;
+        top: 52px;
+        bottom: 0;
+        left: 0;
+        z-index: 45;
+        transform: translateX(-100%);
+      }
+
+      .app-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .drawer-backdrop.open {
+        display: block;
+      }
+
+      .app-viewport {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="app-header">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <button id="btnDrawerToggle" class="btn btn-icon" style="display: none;" title="Toggle Menu">☰</button>
+      <div class="brand-title">
+        <span>ASSET MANAGER</span>
+        <span class="brand-badge">BEJSON 105</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnQuickRefresh" class="btn" title="Refresh Asset Scans">↻ Refresh</button>
+      <button id="btnRecompile" class="btn btn-primary" title="Recompile Standalone Engine Bundle">⚡ Recompile Engine</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Mobile Drawer Scrim -->
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="appSidebar" class="app-sidebar">
+      <ul class="nav-list">
+        <li class="nav-item active" data-view="view-diff">
+          <span class="nav-icon">⇄</span>
+          <span>Diff & Import</span>
+        </li>
+        <li class="nav-item" data-view="view-game">
+          <span class="nav-icon">🎮</span>
+          <span>Game Assets</span>
+        </li>
+        <li class="nav-item" data-view="view-source">
+          <span class="nav-icon">📦</span>
+          <span>Source Dropzone</span>
+        </li>
+        <li class="nav-item" data-view="view-config">
+          <span class="nav-icon">⚙</span>
+          <span>Paths & Config</span>
+        </li>
+      </ul>
+
+      <div style="margin-top: auto; padding: 16px; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-dim);">
+        <div>Status: <span id="statusIndicator" style="color: var(--accent-green);">Connected</span></div>
+        <div style="margin-top: 4px;">Port: 5055 (Loopback)</div>
+      </div>
+    </nav>
+
+    <!-- Main Viewport Canvas -->
+    <main class="app-viewport">
+
+      <!-- ========================================== -->
+      <!-- VIEW 1: DIFF & IMPORT                      -->
+      <!-- ========================================== -->
+      <section id="view-diff" class="view-page active">
+        <!-- Top Feature Action Toolbar -->
+        <div class="fw-docked-toolbar">
+          <button id="btnFilterAll" class="btn active-filter">All Items</button>
+          <button id="btnFilterNew" class="btn">New Only</button>
+          <button id="btnFilterUpdate" class="btn">Updates Only</button>
+          <button id="btnFilterIdentical" class="btn">Identical</button>
+        </div>
+
+        <!-- Metrics Overview -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Source Assets</span>
+            <span id="metricSourceCount" class="metric-value">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Game Assets</span>
+            <span id="metricGameCount" class="metric-value">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">New to Game</span>
+            <span id="metricNewCount" class="metric-value" style="color: var(--accent-green);">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Updates Available</span>
+            <span id="metricUpdateCount" class="metric-value" style="color: var(--accent-amber);">0</span>
+          </div>
+        </div>
+
+        <!-- Comparison Table Box -->
+        <div class="content-box">
+          <div class="content-box-header">
+            <span class="box-title">Asset Comparison Ledger</span>
+            <span id="diffItemsCount" class="box-badge">0 Assets</span>
+          </div>
+          <div class="fw-table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 32px;"><input type="checkbox" id="chkSelectAll"></th>
+                  <th>Asset File</th>
+                  <th>Status</th>
+                  <th>Format</th>
+                  <th>Base64 Data</th>
+                  <th>Comparison Details</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="diffTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-dim);">Loading comparison data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Confirmation Toolbar -->
+        <div class="fw-confirm-toolbar">
+          <button id="btnImportSelected" class="btn btn-primary">Import Selected Assets</button>
+          <button id="btnImportAllNew" class="btn">Import All New/Updated</button>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; margin-left: auto;">
+            <input type="checkbox" id="chkInjectBase64" checked>
+            <span>Embed Base64 in Game Manifest</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 2: GAME ASSETS INVENTORY              -->
+      <!-- ========================================== -->
+      <section id="view-game" class="view-page">
+        <div class="fw-docked-toolbar">
+          <button class="btn game-cat-filter active" data-cat="all">All Categories</button>
+          <button class="btn game-cat-filter" data-cat="sprites">Sprites</button>
+          <button class="btn game-cat-filter" data-cat="vfx">VFX</button>
+          <button class="btn game-cat-filter" data-cat="tiles">Tiles</button>
+          <button class="btn game-cat-filter" data-cat="audio">Audio</button>
+        </div>
+
+        <div class="content-box">
+          <div class="content-box-header">
+            <span class="box-title">Installed Game Assets</span>
+            <span id="gameTotalCount" class="box-badge">0 Assets</span>
+          </div>
+          <div class="fw-table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>File Name</th>
+                  <th>Category</th>
+                  <th>Size</th>
+                  <th>Manifest Registered</th>
+                  <th>Base64 Embedded</th>
+                  <th>SHA-256 Checksum</th>
+                  <th>Preview</th>
+                </tr>
+              </thead>
+              <tbody id="gameTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-dim);">Scanning game assets...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 3: SOURCE DROPZONE ASSETS             -->
+      <!-- ========================================== -->
+      <section id="view-source" class="view-page">
+        <div class="content-box">
+          <div class="content-box-header">
+            <span class="box-title">Export Dropzone Inventory</span>
+            <span id="sourceTotalCount" class="box-badge">0 Assets</span>
+          </div>
+          <div class="fw-table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Asset File</th>
+                  <th>Format</th>
+                  <th>Size</th>
+                  <th>Base64 Available</th>
+                  <th>Modified Timestamp</th>
+                  <th>Preview</th>
+                </tr>
+              </thead>
+              <tbody id="sourceTableBody">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-dim);">Scanning source dropzone...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 4: PATHS & CONFIGURATION              -->
+      <!-- ========================================== -->
+      <section id="view-config" class="view-page">
+        <div class="content-box">
+          <div class="content-box-header">
+            <span class="box-title">Isolation & Directory Paths</span>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="txtGameRoot">Game Engine Root Directory</label>
+            <div class="form-desc">Points to the standalone React/Experimental game project (e.g. Shadow_Link-PKG156).</div>
+            <input type="text" id="txtGameRoot" class="form-input" placeholder="/path/to/game_engine">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="txtAssetSource">Generated Asset Export Directory</label>
+            <div class="form-desc">Points to the asset creator toolkit export dropzone (e.g. Tools/Asset_Creator/exports).</div>
+            <input type="text" id="txtAssetSource" class="form-input" placeholder="/path/to/asset_exports">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Manifest Safeguard</label>
+            <div class="form-desc">Automatically creates timestamped .bak backups of BEJSON manifests before mutation.</div>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px;">
+              <input type="checkbox" id="chkAutoBackup" checked>
+              <span>Enable Automatic Manifest Backups</span>
+            </label>
+          </div>
+
+          <div class="fw-confirm-toolbar" style="padding: 16px;">
+            <button id="btnSaveConfig" class="btn btn-primary">Save Configuration</button>
+            <button id="btnResetConfig" class="btn">Reload from Disk</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Asset Preview Modal Dialog -->
+  <div id="previewModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="modalTitle" style="font-weight: 700;">Asset Preview</span>
+        <button id="btnCloseModal" class="btn btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-canvas-box">
+          <img id="modalPreviewImg" src="" alt="Sprite Preview">
+        </div>
+        <div style="width: 100%;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <span style="font-size: 11px; color: var(--text-muted);">Base64 Data URI</span>
+            <button id="btnCopyBase64" class="btn" style="padding: 2px 8px; font-size: 10px;">Copy URI</button>
+          </div>
+          <textarea id="modalBase64Text" class="b64-textarea" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <script>
+    // State storage
+    const state = {
+      config: {},
+      diffData: [],
+      gameAssets: [],
+      sourceAssets: [],
+      currentFilter: 'all'
+    };
+
+    // DOM Elements
+    const elements = {
+      navItems: document.querySelectorAll('.nav-item'),
+      views: document.querySelectorAll('.view-page'),
+      diffTableBody: document.getElementById('diffTableBody'),
+      gameTableBody: document.getElementById('gameTableBody'),
+      sourceTableBody: document.getElementById('sourceTableBody'),
+      chkSelectAll: document.getElementById('chkSelectAll'),
+      chkInjectBase64: document.getElementById('chkInjectBase64'),
+      btnImportSelected: document.getElementById('btnImportSelected'),
+      btnImportAllNew: document.getElementById('btnImportAllNew'),
+      btnQuickRefresh: document.getElementById('btnQuickRefresh'),
+      btnRecompile: document.getElementById('btnRecompile'),
+      btnSaveConfig: document.getElementById('btnSaveConfig'),
+      btnResetConfig: document.getElementById('btnResetConfig'),
+      txtGameRoot: document.getElementById('txtGameRoot'),
+      txtAssetSource: document.getElementById('txtAssetSource'),
+      chkAutoBackup: document.getElementById('chkAutoBackup'),
+      previewModal: document.getElementById('previewModal'),
+      btnCloseModal: document.getElementById('btnCloseModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalPreviewImg: document.getElementById('modalPreviewImg'),
+      modalBase64Text: document.getElementById('modalBase64Text'),
+      btnCopyBase64: document.getElementById('btnCopyBase64'),
+      toastBanner: document.getElementById('toastBanner'),
+      btnDrawerToggle: document.getElementById('btnDrawerToggle'),
+      appSidebar: document.getElementById('appSidebar'),
+      drawerBackdrop: document.getElementById('drawerBackdrop')
+    };
+
+    // Responsive Drawer Controls
+    function checkViewport() {
+      if (window.innerWidth <= 768) {
+        elements.btnDrawerToggle.style.display = 'inline-flex';
+      } else {
+        elements.btnDrawerToggle.style.display = 'none';
+        elements.appSidebar.classList.remove('open');
+        elements.drawerBackdrop.classList.remove('open');
+      }
+    }
+    window.addEventListener('resize', checkViewport);
+    checkViewport();
+
+    elements.btnDrawerToggle.addEventListener('click', () => {
+      elements.appSidebar.classList.toggle('open');
+      elements.drawerBackdrop.classList.toggle('open');
+    });
+
+    elements.drawerBackdrop.addEventListener('click', () => {
+      elements.appSidebar.classList.remove('open');
+      elements.drawerBackdrop.classList.remove('open');
+    });
+
+    // Navigation Switcher
+    elements.navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        elements.navItems.forEach(i => i.classList.remove('active'));
+        elements.views.forEach(v => v.classList.remove('active'));
+
+        item.classList.add('active');
+        const viewId = item.getAttribute('data-view');
+        document.getElementById(viewId).classList.add('active');
+
+        // Close drawer on mobile
+        if (window.innerWidth <= 768) {
+          elements.appSidebar.classList.remove('open');
+          elements.drawerBackdrop.classList.remove('open');
+        }
+      });
+    });
+
+    // Toast helper
+    function showToast(msg, duration = 3000) {
+      elements.toastBanner.textContent = msg;
+      elements.toastBanner.style.display = 'block';
+      setTimeout(() => {
+        elements.toastBanner.style.display = 'none';
+      }, duration);
+    }
+
+    // Load Configuration
+    async function fetchConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const data = await res.json();
+        state.config = data;
+        elements.txtGameRoot.value = data.game_root_path || '';
+        elements.txtAssetSource.value = data.asset_source_path || '';
+        elements.chkAutoBackup.checked = data.auto_backup_manifests !== false;
+      } catch (err) {
+        showToast('Error loading configuration: ' + err.message);
+      }
+    }
+
+    // Save Configuration
+    elements.btnSaveConfig.addEventListener('click', async () => {
+      try {
+        const payload = {
+          game_root_path: elements.txtGameRoot.value.trim(),
+          asset_source_path: elements.txtAssetSource.value.trim(),
+          auto_backup_manifests: elements.chkAutoBackup.checked
+        };
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Configuration saved successfully.');
+          loadAllData();
+        } else {
+          showToast('Failed to save config.');
+        }
+      } catch (err) {
+        showToast('Save error: ' + err.message);
+      }
+    });
+
+    elements.btnResetConfig.addEventListener('click', fetchConfig);
+
+    // Fetch and Render Diff
+    async function fetchDiff() {
+      try {
+        const res = await fetch('/api/diff');
+        const data = await res.json();
+        if (!data.valid) {
+          elements.diffTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-amber);">${data.error}</td></tr>`;
+          return;
+        }
+
+        state.diffData = data.comparison || [];
+        document.getElementById('metricSourceCount').textContent = data.counts.total_source;
+        document.getElementById('metricGameCount').textContent = data.counts.total_game;
+        document.getElementById('metricNewCount').textContent = data.counts.new;
+        document.getElementById('metricUpdateCount').textContent = data.counts.newer_in_source;
+        document.getElementById('diffItemsCount').textContent = `${state.diffData.length} Assets`;
+
+        renderDiffTable();
+      } catch (err) {
+        elements.diffTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
+      }
+    }
+
+    function renderDiffTable() {
+      const filtered = state.diffData.filter(item => {
+        if (state.currentFilter === 'new') return item.status === 'NEW';
+        if (state.currentFilter === 'update') return item.status === 'NEWER_IN_SOURCE';
+        if (state.currentFilter === 'identical') return item.status === 'IDENTICAL';
+        return true;
+      });
+
+      if (!filtered.length) {
+        elements.diffTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-dim);">No assets match active filter.</td></tr>';
+        return;
+      }
+
+      elements.diffTableBody.innerHTML = filtered.map(item => {
+        let badgeClass = 'badge-identical';
+        if (item.status === 'NEW') badgeClass = 'badge-new';
+        if (item.status === 'NEWER_IN_SOURCE') badgeClass = 'badge-update';
+
+        const b64Badge = item.has_base64 
+          ? '<span class="badge badge-b64">Ready</span>' 
+          : '<span style="color: var(--text-dim);">None</span>';
+
+        return `
+          <tr>
+            <td><input type="checkbox" class="chk-diff-item" value="${item.file_name}"></td>
+            <td><strong>${item.file_name}</strong></td>
+            <td><span class="badge ${badgeClass}">${item.status_label}</span></td>
+            <td>${item.extension.toUpperCase()}</td>
+            <td>${b64Badge}</td>
+            <td style="font-size: 11px; color: var(--text-muted);">${item.diff_detail}</td>
+            <td>
+              <button class="btn btn-preview" style="padding: 2px 8px; font-size: 11px;" data-file="${item.file_name}" data-source="${item.source_info.full_path}">View</button>
+              <button class="btn btn-import-single" style="padding: 2px 8px; font-size: 11px;" data-file="${item.file_name}">Import</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Attach button events
+      document.querySelectorAll('.btn-preview').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fileName = btn.getAttribute('data-file');
+          openPreviewModal(fileName, `/api/view/source/${fileName}`);
+        });
+      });
+
+      document.querySelectorAll('.btn-import-single').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const fileName = btn.getAttribute('data-file');
+          await executeImport([fileName]);
+        });
+      });
+    }
+
+    // Diff filter buttons
+    document.getElementById('btnFilterAll').addEventListener('click', () => { state.currentFilter = 'all'; renderDiffTable(); });
+    document.getElementById('btnFilterNew').addEventListener('click', () => { state.currentFilter = 'new'; renderDiffTable(); });
+    document.getElementById('btnFilterUpdate').addEventListener('click', () => { state.currentFilter = 'update'; renderDiffTable(); });
+    document.getElementById('btnFilterIdentical').addEventListener('click', () => { state.currentFilter = 'identical'; renderDiffTable(); });
+
+    // Select All Checkbox
+    elements.chkSelectAll.addEventListener('change', (e) => {
+      document.querySelectorAll('.chk-diff-item').forEach(chk => chk.checked = e.target.checked);
+    });
+
+    // Import Execution
+    async function executeImport(assetNames) {
+      if (!assetNames.length) {
+        showToast('Please select at least one asset to import.');
+        return;
+      }
+
+      showToast(`Importing ${assetNames.length} asset(s)...`);
+      try {
+        const payload = {
+          asset_names: assetNames,
+          inject_base64: elements.chkInjectBase64.checked
+        };
+        const res = await fetch('/api/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Successfully imported ${data.imported_count} asset(s).`);
+          loadAllData();
+        } else {
+          showToast('Import failed: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        showToast('Import error: ' + err.message);
+      }
+    }
+
+    elements.btnImportSelected.addEventListener('click', () => {
+      const selected = Array.from(document.querySelectorAll('.chk-diff-item:checked')).map(c => c.value);
+      executeImport(selected);
+    });
+
+    elements.btnImportAllNew.addEventListener('click', () => {
+      const newItems = state.diffData
+        .filter(i => i.status === 'NEW' || i.status === 'NEWER_IN_SOURCE')
+        .map(i => i.file_name);
+      executeImport(newItems);
+    });
+
+    // Fetch Game Inventory
+    async function fetchGameAssets() {
+      try {
+        const res = await fetch('/api/game/assets');
+        const data = await res.json();
+        if (!data.valid) {
+          elements.gameTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-amber);">${data.error}</td></tr>`;
+          return;
+        }
+
+        state.gameAssets = data.assets || [];
+        document.getElementById('gameTotalCount').textContent = `${state.gameAssets.length} Assets`;
+
+        elements.gameTableBody.innerHTML = state.gameAssets.map(item => `
+          <tr>
+            <td><strong>${item.file_name}</strong></td>
+            <td><span class="badge" style="background: var(--bg-subtle);">${item.category}</span></td>
+            <td>${Math.round(item.size_bytes / 1024)} KB</td>
+            <td>${item.is_in_manifest ? '<span style="color: var(--accent-green);">Yes</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
+            <td>${item.has_base64_data_uri ? '<span class="badge badge-b64">Embedded</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
+            <td style="font-size: 10px; color: var(--text-dim);">${item.sha256 ? item.sha256.substring(0, 16) + '...' : '-'}</td>
+            <td><button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPreviewModal('${item.file_name}', '/api/view/game/${item.relative_path}')">View</button></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        elements.gameTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
+      }
+    }
+
+    // Fetch Source Inventory
+    async function fetchSourceAssets() {
+      try {
+        const res = await fetch('/api/source/assets');
+        const data = await res.json();
+        if (!data.valid) {
+          elements.sourceTableBody.innerHTML = `<tr><td colspan="6" style="color: var(--accent-amber);">${data.error}</td></tr>`;
+          return;
+        }
+
+        state.sourceAssets = data.assets || [];
+        document.getElementById('sourceTotalCount').textContent = `${state.sourceAssets.length} Assets`;
+
+        elements.sourceTableBody.innerHTML = state.sourceAssets.map(item => `
+          <tr>
+            <td><strong>${item.file_name}</strong></td>
+            <td>${item.extension.toUpperCase()}</td>
+            <td>${Math.round(item.size_bytes / 1024)} KB</td>
+            <td>${item.has_base64_file ? '<span class="badge badge-b64">Ready</span>' : '<span style="color: var(--text-dim);">No</span>'}</td>
+            <td style="font-size: 11px; color: var(--text-muted);">${item.modified_iso ? item.modified_iso.substring(0, 19) : '-'}</td>
+            <td><button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPreviewModal('${item.file_name}', '/api/view/source/${item.file_name}', '${item.base64_preview || ''}')">View</button></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        elements.sourceTableBody.innerHTML = `<tr><td colspan="6" style="color: var(--accent-crimson);">${err.message}</td></tr>`;
+      }
+    }
+
+    // Preview Modal Controls
+    window.openPreviewModal = function(title, imgSrc, b64Preview = '') {
+      elements.modalTitle.textContent = title;
+      elements.modalPreviewImg.src = imgSrc;
+      elements.modalBase64Text.value = b64Preview || 'Loading Base64 preview...';
+      elements.previewModal.classList.add('active');
+
+      // If no b64Preview provided, fetch image and generate local data URI
+      if (!b64Preview) {
+        elements.modalPreviewImg.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = elements.modalPreviewImg.naturalWidth;
+            canvas.height = elements.modalPreviewImg.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(elements.modalPreviewImg, 0, 0);
+            elements.modalBase64Text.value = canvas.toDataURL();
+          } catch (e) {
+            elements.modalBase64Text.value = 'Data URI unavailable for external origin.';
+          }
+        };
+      }
+    };
+
+    elements.btnCloseModal.addEventListener('click', () => {
+      elements.previewModal.classList.remove('active');
+    });
+
+    elements.btnCopyBase64.addEventListener('click', () => {
+      elements.modalBase64Text.select();
+      navigator.clipboard.writeText(elements.modalBase64Text.value);
+      showToast('Base64 Data URI copied to clipboard.');
+    });
+
+    // Recompile Engine Bundle
+    elements.btnRecompile.addEventListener('click', async () => {
+      showToast('Recompiling game bundle via Compile.py...');
+      try {
+        const res = await fetch('/api/recompile', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Engine recompiled successfully!');
+        } else {
+          showToast('Recompilation failed: ' + (data.error || 'Check logs'));
+        }
+      } catch (err) {
+        showToast('Compiler request error: ' + err.message);
+      }
+    });
+
+    // Global Refresh
+    function loadAllData() {
+      fetchConfig();
+      fetchDiff();
+      fetchGameAssets();
+      fetchSourceAssets();
+    }
+
+    elements.btnQuickRefresh.addEventListener('click', loadAllData);
+
+    // Initial load
+    loadAllData();
+  </script>
+</body>
+</html>

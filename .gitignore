@@ -1,0 +1,16 @@
+# Runtime & process IDs
+.server.pid
+*.pid
+server.log
+*.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Dependencies
+node_modules/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

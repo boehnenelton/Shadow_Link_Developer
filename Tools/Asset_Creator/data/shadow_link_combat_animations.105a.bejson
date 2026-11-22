@@ -1,0 +1,269 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "GamingCombatAnimationState"
+  ],
+  "Schema_Name": "Shadow_Link_Combat_Animations",
+  "Schema_Version": "10501",
+  "Fields": [
+    {
+      "name": "anim_id",
+      "type": "string",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000002"
+    },
+    {
+      "name": "direction",
+      "type": "string",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000003"
+    },
+    {
+      "name": "frame_count",
+      "type": "integer",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000004"
+    },
+    {
+      "name": "frame_duration_ms",
+      "type": "integer",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000005"
+    },
+    {
+      "name": "hitbox_active_start_frame",
+      "type": "integer",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000006"
+    },
+    {
+      "name": "hitbox_active_end_frame",
+      "type": "integer",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000007"
+    },
+    {
+      "name": "hitbox_relative_box_json",
+      "type": "string",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000008"
+    },
+    {
+      "name": "damage_value",
+      "type": "number",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000009"
+    },
+    {
+      "name": "knockback_speed",
+      "type": "number",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000010"
+    },
+    {
+      "name": "stamina_cost",
+      "type": "number",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000011"
+    },
+    {
+      "name": "vfx_trigger_key",
+      "type": "string",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000012"
+    },
+    {
+      "name": "sfx_cue",
+      "type": "string",
+      "field_uuid": "d1a10001-1111-4000-8000-000000000013"
+    }
+  ],
+  "Values": [
+    [
+      "d1000001-0001-4000-8000-000000000001",
+      "walk_down",
+      "down",
+      4,
+      125,
+      -1,
+      -1,
+      "[]",
+      0.0,
+      0.0,
+      0.0,
+      "none",
+      "sfx_footstep_stone"
+    ],
+    [
+      "d1000001-0002-4000-8000-000000000002",
+      "walk_up",
+      "up",
+      4,
+      125,
+      -1,
+      -1,
+      "[]",
+      0.0,
+      0.0,
+      0.0,
+      "none",
+      "sfx_footstep_stone"
+    ],
+    [
+      "d1000001-0003-4000-8000-000000000003",
+      "walk_left",
+      "left",
+      4,
+      125,
+      -1,
+      -1,
+      "[]",
+      0.0,
+      0.0,
+      0.0,
+      "none",
+      "sfx_footstep_stone"
+    ],
+    [
+      "d1000001-0004-4000-8000-000000000004",
+      "walk_right",
+      "right",
+      4,
+      125,
+      -1,
+      -1,
+      "[]",
+      0.0,
+      0.0,
+      0.0,
+      "none",
+      "sfx_footstep_stone"
+    ],
+    [
+      "d1000001-0005-4000-8000-000000000005",
+      "slash_down",
+      "down",
+      4,
+      80,
+      1,
+      2,
+      "[-12, 12, 24, 16]",
+      40.0,
+      4.0,
+      5.0,
+      "vfx_blood_slash_arc_down",
+      "sfx_sword_slash_01"
+    ],
+    [
+      "d1000001-0006-4000-8000-000000000006",
+      "slash_up",
+      "up",
+      4,
+      80,
+      1,
+      2,
+      "[-12, -24, 24, 16]",
+      40.0,
+      4.0,
+      5.0,
+      "vfx_blood_slash_arc_up",
+      "sfx_sword_slash_01"
+    ],
+    [
+      "d1000001-0007-4000-8000-000000000007",
+      "slash_left",
+      "left",
+      4,
+      80,
+      1,
+      2,
+      "[-24, -12, 16, 24]",
+      40.0,
+      4.0,
+      5.0,
+      "vfx_blood_slash_arc_left",
+      "sfx_sword_slash_01"
+    ],
+    [
+      "d1000001-0008-4000-8000-000000000008",
+      "slash_right",
+      "right",
+      4,
+      80,
+      1,
+      2,
+      "[12, -12, 16, 24]",
+      40.0,
+      4.0,
+      5.0,
+      "vfx_blood_slash_arc_right",
+      "sfx_sword_slash_01"
+    ],
+    [
+      "d1000001-0009-4000-8000-000000000009",
+      "dark_spin_attack",
+      "all",
+      12,
+      42,
+      3,
+      10,
+      "[-36, -36, 72, 72]",
+      95.0,
+      8.5,
+      20.0,
+      "vfx_dark_spin_burst",
+      "sfx_spin_whoosh_01"
+    ],
+    [
+      "d1000001-0010-4000-8000-000000000010",
+      "bow_shoot_down",
+      "down",
+      4,
+      65,
+      3,
+      3,
+      "[0, 16, 8, 8]",
+      25.0,
+      2.0,
+      8.0,
+      "spawn_shadow_arrow_down",
+      "sfx_bow_loose_01"
+    ],
+    [
+      "d1000001-0011-4000-8000-000000000011",
+      "bow_shoot_up",
+      "up",
+      4,
+      65,
+      3,
+      3,
+      "[0, -16, 8, 8]",
+      25.0,
+      2.0,
+      8.0,
+      "spawn_shadow_arrow_up",
+      "sfx_bow_loose_01"
+    ],
+    [
+      "d1000001-0012-4000-8000-000000000012",
+      "bow_shoot_left",
+      "left",
+      4,
+      65,
+      3,
+      3,
+      "[-16, 0, 8, 8]",
+      25.0,
+      2.0,
+      8.0,
+      "spawn_shadow_arrow_left",
+      "sfx_bow_loose_01"
+    ],
+    [
+      "d1000001-0013-4000-8000-000000000013",
+      "bow_shoot_right",
+      "right",
+      4,
+      65,
+      3,
+      3,
+      "[16, 0, 8, 8]",
+      25.0,
+      2.0,
+      8.0,
+      "spawn_shadow_arrow_right",
+      "sfx_bow_loose_01"
+    ]
+  ]
+}

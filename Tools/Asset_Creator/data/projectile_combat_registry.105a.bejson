@@ -1,0 +1,129 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "GamingProjectileRecord"
+  ],
+  "Schema_Name": "Projectile_Combat_Registry",
+  "Schema_Version": "10501",
+  "Fields": [
+    {
+      "name": "projectile_id",
+      "type": "string",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000002"
+    },
+    {
+      "name": "faction",
+      "type": "string",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000003"
+    },
+    {
+      "name": "flight_speed_px_s",
+      "type": "number",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000004"
+    },
+    {
+      "name": "collision_radius_px",
+      "type": "integer",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000005"
+    },
+    {
+      "name": "max_range_px",
+      "type": "integer",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000006"
+    },
+    {
+      "name": "pierce_limit",
+      "type": "integer",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000007"
+    },
+    {
+      "name": "topdown_elevation_z",
+      "type": "number",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000008"
+    },
+    {
+      "name": "wake_particle_color",
+      "type": "string",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000009"
+    },
+    {
+      "name": "impact_dynamics_key",
+      "type": "string",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000010"
+    },
+    {
+      "name": "sfx_flight",
+      "type": "string",
+      "field_uuid": "d3a30001-3333-4000-8000-000000000011"
+    }
+  ],
+  "Values": [
+    [
+      "d3000001-0001-4000-8000-000000000001",
+      "shadow_arrow",
+      "bad_guy_tri_color",
+      480.0,
+      6,
+      360,
+      1,
+      8.0,
+      "#DE2626",
+      "projectile_impact_dynamics",
+      "sfx_arrow_whistle"
+    ],
+    [
+      "d3000001-0002-4000-8000-000000000002",
+      "blood_slash_wave",
+      "bad_guy_tri_color",
+      320.0,
+      14,
+      120,
+      99,
+      4.0,
+      "#DE2626",
+      "projectile_impact_dynamics",
+      "sfx_energy_cleave"
+    ],
+    [
+      "d3000001-0003-4000-8000-000000000003",
+      "void_bomb_lob",
+      "bad_guy_tri_color",
+      180.0,
+      10,
+      140,
+      0,
+      16.0,
+      "#000000",
+      "projectile_impact_dynamics",
+      "sfx_bomb_fuse"
+    ],
+    [
+      "d3000001-0004-4000-8000-000000000004",
+      "royal_arrow",
+      "hyrule_forces",
+      460.0,
+      6,
+      340,
+      1,
+      8.0,
+      "#F59E0B",
+      "projectile_impact_dynamics",
+      "sfx_arrow_whistle"
+    ],
+    [
+      "d3000001-0005-4000-8000-000000000005",
+      "holy_light_beam",
+      "hyrule_forces",
+      640.0,
+      12,
+      280,
+      5,
+      10.0,
+      "#FFFFFF",
+      "projectile_impact_dynamics",
+      "sfx_sacred_beam"
+    ]
+  ]
+}
