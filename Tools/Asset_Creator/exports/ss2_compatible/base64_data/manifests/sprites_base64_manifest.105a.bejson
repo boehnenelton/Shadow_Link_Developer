@@ -13,75 +13,59 @@
   ],
   "Fields": [
     {
-      "name": "spr_uuid",
-      "type": "string",
-      "required": true,
-      "primary_key": true
-    },
-    {
       "name": "spr_record_type",
       "type": "string",
-      "required": true,
-      "enum": [
-        "SpriteAssetManifest"
-      ]
+      "field_uuid": "48eeecef-dace-4458-8b82-5b957ab802a4"
     },
     {
       "name": "spr_animation_sheet_type",
       "type": "string",
-      "required": true,
-      "enum": [
-        "DIRECTIONAL_4WAY",
-        "STATIC_SINGLE",
-        "SLASH_VFX_STRIP",
-        "PROJECTILE_LOOP",
-        "VFX_IMPACT_MATRIX"
-      ]
+      "field_uuid": "89e8a688-9dbd-4192-8ebd-c384f53ce21a"
     },
     {
       "name": "spr_slug_code",
       "type": "string",
-      "required": true
+      "field_uuid": "bd09ff06-c8a9-41c9-bc0f-4ac328305710"
     },
     {
       "name": "spr_frame_width_px",
       "type": "integer",
-      "required": true
+      "field_uuid": "d81c84c8-fadc-425e-b98a-42a0b7fe6bc8"
     },
     {
       "name": "spr_frame_height_px",
       "type": "integer",
-      "required": true
+      "field_uuid": "c9e412b5-2a69-4c79-aec6-e5b1bbcc2206"
     },
     {
       "name": "spr_total_frames_count",
       "type": "integer",
-      "required": true
+      "field_uuid": "2dba85bd-532f-4f66-b1ce-3c6e46020556"
     },
     {
       "name": "spr_walk_frame_duration_ms_metric",
       "type": "integer",
-      "required": true
+      "field_uuid": "7254cfae-be11-4654-9b99-8abe214c9df4"
     },
     {
       "name": "spr_attack_frame_duration_ms_metric",
       "type": "integer",
-      "required": true
+      "field_uuid": "43bd02aa-8d5f-44fb-bd08-a0255818b63b"
     },
     {
       "name": "spr_palette_tint_hex",
       "type": "string",
-      "required": true
+      "field_uuid": "254dde47-8584-41d1-b437-a9534ab63752"
     },
     {
       "name": "spr_image_source_data_uri",
       "type": "string",
-      "required": false
+      "field_uuid": "eb0a9e23-4592-4345-bc8f-507ef7af3fc8"
     },
     {
       "name": "spr_created_utc_timestamp",
       "type": "string",
-      "required": true
+      "field_uuid": "528f5ff3-6de1-424f-9477-387d0b7f6af0"
     }
   ],
   "Values": [

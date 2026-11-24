@@ -14,91 +14,69 @@
   "Schema_Name": "Shadow_Link_Combat_Animations",
   "Fields": [
     {
-      "name": "anim_uuid",
-      "type": "string",
-      "required": true,
-      "primary_key": true,
-      "field_uuid": "d1a10001-1111-4000-8000-000000000001"
-    },
-    {
       "name": "anim_record_type",
       "type": "string",
-      "required": true,
-      "enum": [
-        "GamingCombatAnimationState"
-      ]
+      "field_uuid": "c729517e-930f-4fd9-b590-ba6f88bb4870"
     },
     {
       "name": "anim_id",
       "type": "string",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000002",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000002"
     },
     {
       "name": "direction",
       "type": "string",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000003",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000003"
     },
     {
       "name": "frame_count",
       "type": "integer",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000004",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000004"
     },
     {
       "name": "frame_duration_ms",
       "type": "integer",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000005",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000005"
     },
     {
       "name": "hitbox_active_start_frame",
       "type": "integer",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000006",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000006"
     },
     {
       "name": "hitbox_active_end_frame",
       "type": "integer",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000007",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000007"
     },
     {
       "name": "hitbox_relative_box_json",
       "type": "string",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000008",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000008"
     },
     {
       "name": "damage_value",
       "type": "number",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000009",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000009"
     },
     {
       "name": "knockback_speed",
       "type": "number",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000010",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000010"
     },
     {
       "name": "stamina_cost",
       "type": "number",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000011",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000011"
     },
     {
       "name": "vfx_trigger_key",
       "type": "string",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000012",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000012"
     },
     {
       "name": "sfx_cue",
       "type": "string",
-      "field_uuid": "d1a10001-1111-4000-8000-000000000013",
-      "required": true
+      "field_uuid": "d1a10001-1111-4000-8000-000000000013"
     }
   ],
   "Values": [

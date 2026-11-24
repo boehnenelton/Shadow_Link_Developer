@@ -14,79 +14,59 @@
   "Schema_Name": "Weapons_Combat_Registry",
   "Fields": [
     {
-      "name": "wpn_uuid",
-      "type": "string",
-      "required": true,
-      "primary_key": true,
-      "field_uuid": "d2a20001-2222-4000-8000-000000000001"
-    },
-    {
       "name": "wpn_record_type",
       "type": "string",
-      "required": true,
-      "enum": [
-        "GamingWeaponCombatRecord"
-      ]
+      "field_uuid": "e873e370-156f-40e3-a6d7-862334b1b0db"
     },
     {
       "name": "weapon_id",
       "type": "string",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000002",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000002"
     },
     {
       "name": "faction",
       "type": "string",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000003",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000003"
     },
     {
       "name": "category",
       "type": "string",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000004",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000004"
     },
     {
       "name": "base_damage",
       "type": "number",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000005",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000005"
     },
     {
       "name": "reach_px",
       "type": "integer",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000006",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000006"
     },
     {
       "name": "swing_cadence_ms",
       "type": "integer",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000007",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000007"
     },
     {
       "name": "block_absorption_pct",
       "type": "number",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000008",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000008"
     },
     {
       "name": "elemental_affinity",
       "type": "string",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000009",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000009"
     },
     {
       "name": "sprite_key",
       "type": "string",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000010",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000010"
     },
     {
       "name": "projectile_ref",
       "type": "string",
-      "field_uuid": "d2a20001-2222-4000-8000-000000000011",
-      "required": true
+      "field_uuid": "d2a20001-2222-4000-8000-000000000011"
     }
   ],
   "Values": [

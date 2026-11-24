@@ -14,79 +14,59 @@
   "Schema_Name": "Projectile_Combat_Registry",
   "Fields": [
     {
-      "name": "proj_uuid",
-      "type": "string",
-      "required": true,
-      "primary_key": true,
-      "field_uuid": "d3a30001-3333-4000-8000-000000000001"
-    },
-    {
       "name": "proj_record_type",
       "type": "string",
-      "required": true,
-      "enum": [
-        "GamingProjectileRecord"
-      ]
+      "field_uuid": "4219c9e6-ef71-432d-9595-a45f56b4b679"
     },
     {
       "name": "projectile_id",
       "type": "string",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000002",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000002"
     },
     {
       "name": "faction",
       "type": "string",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000003",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000003"
     },
     {
       "name": "flight_speed_px_s",
       "type": "number",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000004",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000004"
     },
     {
       "name": "collision_radius_px",
       "type": "integer",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000005",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000005"
     },
     {
       "name": "max_range_px",
       "type": "integer",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000006",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000006"
     },
     {
       "name": "pierce_limit",
       "type": "integer",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000007",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000007"
     },
     {
       "name": "topdown_elevation_z",
       "type": "number",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000008",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000008"
     },
     {
       "name": "wake_particle_color",
       "type": "string",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000009",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000009"
     },
     {
       "name": "impact_dynamics_key",
       "type": "string",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000010",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000010"
     },
     {
       "name": "sfx_flight",
       "type": "string",
-      "field_uuid": "d3a30001-3333-4000-8000-000000000011",
-      "required": true
+      "field_uuid": "d3a30001-3333-4000-8000-000000000011"
     }
   ],
   "Values": [

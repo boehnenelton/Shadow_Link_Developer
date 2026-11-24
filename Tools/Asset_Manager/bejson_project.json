@@ -4,13 +4,13 @@
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "f1b2c3d4-2222-4000-8000-000000000002",
   "Project_Name": "Asset_Manager_Studio",
-  "Project_Modified_Date": "2026-11-22",
+  "Project_Modified_Date": "2026-11-24",
   "Project_Description": "Standalone Flask asset inventory manager, dropzone diff analyzer, and BEJSON 105 manifest synchronization studio.",
   "Schema_Version": "1.8.0",
-  "Project_Version": "1.0.0",
-  "Package_Version": "101",
+  "Project_Version": "1.0.1",
+  "Package_Version": 103,
   "Project_GUID": "GUID_PLACEHOLDER",
-  "Versioned_UUID": "d59bcc2a-f2d1-4030-81f5-cec0ecce075a",
+  "Versioned_UUID": "23af33c7-41e7-403d-9bb2-0cf0f6d63153",
   "Is_Registered": false,
   "Type": "app",
   "Status": "Active",
@@ -82,6 +82,9 @@
   ],
   "Values": [
     [
+      "1.0.1 | 2026-11-24 | Synchronize libraries_105 v5.9.23 PKG135 Gaming_Editors Core & Validator pair; update config.json to Shadow_Link-PKG160 with dynamic sibling package discovery; add recursive Base64 sidecar discovery (.b64.txt, .meta.json) across subdirectories; auto-generate Base64 Data URIs on import; 8/8 tests pass."
+    ],
+    [
       "Asset_Manager_Studio",
       "1.0.0",
       "101",
@@ -89,7 +92,7 @@
       "GUID_PLACEHOLDER",
       "d59bcc2a-f2d1-4030-81f5-cec0ecce075a",
       "f1b2c3d4-2222-4000-8000-000000000002",
-      "Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton",
+      "Elton Boehnen \u00b7 boehnenelton2024@gmail.com \u00b7 boehnenelton2024.pages.dev \u00b7 github.com/boehnenelton",
       "Standalone Flask asset inventory manager, dropzone diff analyzer, and BEJSON 105 manifest synchronization studio.",
       "app",
       "Active",
@@ -99,5 +102,6 @@
       "2026-11-22"
     ]
   ],
-  "Project_Root_Path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Tools/Asset_Manager"
+  "Project_Root_Path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Tools/Asset_Manager",
+  "Last_Modified": "2026-11-24T04:42:17Z"
 }

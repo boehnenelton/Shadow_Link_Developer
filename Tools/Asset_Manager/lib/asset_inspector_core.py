@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # ==============================================================================
 # Asset Inspector Core Engine | BEJSON 105 Dynamic Asset Auditing & Sync
-# Version 1.0.0 | Date Created: 2026-11-22
+# Version 1.1.0 | Date Created: 2026-11-22 | Updated: 2026-11-24
 # Author: Elton Boehnen · boehnenelton2024@gmail.com · github.com/boehnenelton
 # License: PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
-# RELATIONAL_ID: LIB_ASSET_INSPECTOR_CORE_105_V100
+# RELATIONAL_ID: LIB_ASSET_INSPECTOR_CORE_105_V110
 # ==============================================================================
 
 import os
@@ -15,11 +15,33 @@ import hashlib
 import logging
 import datetime
 import uuid
+import re
 from typing import Dict, List, Any, Optional, Tuple
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(MODULE_DIR, ".."))
 DEFAULT_CONFIG_PATH = os.path.join(PROJECT_ROOT, "config", "config.json")
+
+# Sibling families in lib/
+LIB_DIR = os.path.join(PROJECT_ROOT, "lib")
+for _fam in ("Core", "Standards", "Taxonomies", "Graphics", "Gaming_Editors"):
+    _p = os.path.normpath(os.path.join(LIB_DIR, _fam))
+    if os.path.isdir(_p) and _p not in sys.path:
+        sys.path.insert(0, _p)
+
+try:
+    from lib_bejson_Gaming_Editors_core import (
+        gaming_editors_core_file_to_data_uri,
+        gaming_editors_core_export_asset_dual,
+        gaming_editors_core_upsert_sprite_record,
+    )
+    from lib_bejson_Gaming_Editors_validator import (
+        gaming_editors_validator_normalize_105a_doc,
+        validate_gaming_editors_barrier,
+    )
+    HAS_GAMING_EDITORS = True
+except Exception:
+    HAS_GAMING_EDITORS = False
 
 logger = logging.getLogger("AssetInspectorCore")
 if not logger.handlers:
@@ -41,6 +63,52 @@ def compute_file_sha256(file_path: str) -> str:
     return hasher.hexdigest()
 
 
+def resolve_game_root_path(game_root_path: Optional[str]) -> str:
+    """
+    Resolve game root path with dynamic sibling discovery:
+    If the configured directory does not exist, searches parent for Shadow_Link-PKG*
+    and selects the highest versioned package folder.
+    """
+    if game_root_path and os.path.isdir(game_root_path):
+        return os.path.abspath(game_root_path)
+
+    if game_root_path:
+        parent = os.path.dirname(os.path.abspath(game_root_path))
+        if os.path.isdir(parent):
+            siblings = [
+                os.path.join(parent, d) for d in os.listdir(parent)
+                if d.startswith("Shadow_Link-PKG") and os.path.isdir(os.path.join(parent, d))
+            ]
+            if siblings:
+                def extract_pkg(p: str) -> int:
+                    m = re.search(r"PKG(\d+)", os.path.basename(p))
+                    return int(m.group(1)) if m else 0
+                siblings.sort(key=extract_pkg, reverse=True)
+                logger.info("Resolved drifted game root '%s' to '%s'", game_root_path, siblings[0])
+                return siblings[0]
+    return game_root_path or ""
+
+
+def _find_sidecar_file(base64_dir: Optional[str], file_name: str, base_name: str, category: str, suffix: str) -> Optional[str]:
+    """Finds a sidecar file (.b64.txt, .meta.json, etc.) across flat and category subdirectories."""
+    if not base64_dir or not os.path.isdir(base64_dir):
+        return None
+    candidates = [
+        os.path.join(base64_dir, category, f"{file_name}{suffix}"),
+        os.path.join(base64_dir, f"{file_name}{suffix}"),
+        os.path.join(base64_dir, category, f"{base_name}{suffix}"),
+        os.path.join(base64_dir, f"{base_name}{suffix}"),
+    ]
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+    for root_dir, _, files in os.walk(base64_dir):
+        for candidate_name in (f"{file_name}{suffix}", f"{base_name}{suffix}"):
+            if candidate_name in files:
+                return os.path.join(root_dir, candidate_name)
+    return None
+
+
 def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     """Load the JSON configuration file."""
     target_path = config_path or DEFAULT_CONFIG_PATH
@@ -55,7 +123,11 @@ def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
             "asset_categories": ["sprites", "vfx", "tiles", "audio"]
         }
     with open(target_path, "r", encoding="utf-8") as file_handle:
-        return json.load(file_handle)
+        data = json.load(file_handle)
+    # Check if game_root_path drifted and resolve it
+    if "game_root_path" in data:
+        data["game_root_path"] = resolve_game_root_path(data["game_root_path"])
+    return data
 
 
 def save_config(config_data: Dict[str, Any], config_path: Optional[str] = None) -> bool:
@@ -73,35 +145,44 @@ def scan_game_assets(game_root_path: str) -> Dict[str, Any]:
     Scan the game engine project for installed physical assets and manifest entries.
     Scans public/assets/* and reads sprites_manifest.105a.bejson and audio_manifest.105a.bejson.
     """
+    game_root = resolve_game_root_path(game_root_path)
     result: Dict[str, Any] = {
         "valid": False,
-        "game_root_path": game_root_path,
+        "game_root_path": game_root,
         "assets": [],
         "manifest_sprites": {},
         "manifest_audio": {},
         "error": None
     }
 
-    if not game_root_path or not os.path.isdir(game_root_path):
-        result["error"] = f"Directory not found: {game_root_path}"
+    if not game_root or not os.path.isdir(game_root):
+        result["error"] = f"Directory not found: {game_root}"
         return result
 
     result["valid"] = True
     manifest_sprites = {}
-    
+
     # 1. Read sprites manifest (raw first, then fallback to public)
-    raw_sprite_manifest_path = os.path.join(game_root_path, "game_data", "raw", "sprites", "sprites_manifest.105a.bejson")
+    raw_sprite_manifest_path = os.path.join(game_root, "game_data", "raw", "sprites", "sprites_manifest.105a.bejson")
     if not os.path.isfile(raw_sprite_manifest_path):
-        raw_sprite_manifest_path = os.path.join(game_root_path, "public", "data", "sprites", "sprites_manifest.105a.bejson")
+        raw_sprite_manifest_path = os.path.join(game_root, "public", "data", "sprites", "sprites_manifest.105a.bejson")
 
     if os.path.isfile(raw_sprite_manifest_path):
         try:
             with open(raw_sprite_manifest_path, "r", encoding="utf-8") as file_handle:
                 manifest_doc = json.load(file_handle)
-                field_map = {field_obj["name"]: idx for idx, field_obj in enumerate(manifest_doc.get("Fields", []))}
+                fields = manifest_doc.get("Fields", [])
+                has_implicit_uuid = len(fields) > 0 and fields[0].get("name") not in ("record_uuid", "spr_uuid")
+                
+                if has_implicit_uuid:
+                    field_map = {f["name"]: idx + 1 for idx, f in enumerate(fields)}
+                    uuid_idx = 0
+                else:
+                    field_map = {f["name"]: idx for idx, f in enumerate(fields)}
+                    uuid_idx = field_map.get("spr_uuid")
+
                 slug_idx = field_map.get("spr_slug_code")
                 data_uri_idx = field_map.get("spr_image_source_data_uri")
-                uuid_idx = field_map.get("spr_uuid")
                 type_idx = field_map.get("spr_animation_sheet_type")
                 frames_idx = field_map.get("spr_total_frames_count")
 
@@ -125,7 +206,7 @@ def scan_game_assets(game_root_path: str) -> Dict[str, Any]:
     result["manifest_sprites"] = manifest_sprites
 
     # 2. Scan physical directories in public/assets/
-    public_assets_dir = os.path.join(game_root_path, "public", "assets")
+    public_assets_dir = os.path.join(game_root, "public", "assets")
     scanned_items = []
 
     if os.path.isdir(public_assets_dir):
@@ -134,10 +215,10 @@ def scan_game_assets(game_root_path: str) -> Dict[str, Any]:
                 if file_name.startswith(".") or file_name.endswith(".nomedia"):
                     continue
                 full_path = os.path.join(root_dir, file_name)
-                rel_path = os.path.relpath(full_path, game_root_path)
+                rel_path = os.path.relpath(full_path, game_root)
                 file_ext = os.path.splitext(file_name)[1].lower()
                 stat_info = os.stat(full_path)
-                
+
                 # Determine category
                 category = "other"
                 if "/sprites" in rel_path or "sprites" in root_dir:
@@ -149,10 +230,9 @@ def scan_game_assets(game_root_path: str) -> Dict[str, Any]:
                 elif "/audio" in rel_path or "audio" in root_dir:
                     category = "audio"
 
-                # Check manifest matching
                 base_name = os.path.splitext(file_name)[0]
-                matched_manifest = manifest_sprites.get(file_name) or manifest_sprites.get(base_name)
-                
+                has_b64 = base_name in manifest_sprites and manifest_sprites[base_name]["has_base64_data_uri"]
+
                 scanned_items.append({
                     "file_name": file_name,
                     "base_name": base_name,
@@ -164,9 +244,8 @@ def scan_game_assets(game_root_path: str) -> Dict[str, Any]:
                     "modified_timestamp": stat_info.st_mtime,
                     "modified_iso": datetime.datetime.fromtimestamp(stat_info.st_mtime).isoformat(),
                     "sha256": compute_file_sha256(full_path),
-                    "is_in_manifest": matched_manifest is not None,
-                    "has_base64_data_uri": matched_manifest.get("has_base64_data_uri", False) if matched_manifest else False,
-                    "manifest_info": matched_manifest
+                    "has_base64_data_uri": has_b64,
+                    "manifest_record": manifest_sprites.get(base_name)
                 })
 
     result["assets"] = scanned_items
@@ -176,6 +255,7 @@ def scan_game_assets(game_root_path: str) -> Dict[str, Any]:
 def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
     """
     Scan the export dropzone / source assets folder for raw images, base64 files, and manifests.
+    Recursively discovers base64 data files (.b64.txt, .meta.json).
     """
     result: Dict[str, Any] = {
         "valid": False,
@@ -193,12 +273,16 @@ def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
     raw_images_dir = os.path.join(asset_source_path, "raw_images")
     base64_dir = os.path.join(asset_source_path, "base64_data")
 
-    # Fallback to scanning source path root if raw_images does not exist
     search_dirs = [raw_images_dir] if os.path.isdir(raw_images_dir) else [asset_source_path]
 
-    manifest_file = os.path.join(asset_source_path, "sprites_base64_manifest.105a.bejson")
-    if os.path.isfile(manifest_file):
-        result["manifest_path"] = manifest_file
+    for cand_manifest in (
+        os.path.join(asset_source_path, "sprites_base64_manifest.105a.bejson"),
+        os.path.join(base64_dir, "manifests", "sprites_base64_manifest.105a.bejson") if os.path.isdir(base64_dir) else "",
+        os.path.join(asset_source_path, "data", "sprites", "sprites_manifest.105a.bejson"),
+    ):
+        if cand_manifest and os.path.isfile(cand_manifest):
+            result["manifest_path"] = cand_manifest
+            break
 
     discovered_assets = []
     seen_bases = set()
@@ -211,7 +295,7 @@ def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
                 ext = os.path.splitext(file_name)[1].lower()
                 if ext not in [".png", ".svg", ".gif", ".jpg", ".jpeg", ".webp"]:
                     continue
-                
+
                 full_path = os.path.join(root_dir, file_name)
                 base_name = os.path.splitext(file_name)[0]
                 if base_name in seen_bases:
@@ -219,11 +303,20 @@ def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
                 seen_bases.add(base_name)
 
                 stat_info = os.stat(full_path)
-                
+
+                # Determine category
+                category = "sprites"
+                if any(k in file_name.lower() or k in root_dir.lower() for k in ["vfx", "effect", "slash", "spark", "explosion", "magic", "fire", "ice", "thunder"]):
+                    category = "vfx"
+                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["tile", "ground", "wall", "floor"]):
+                    category = "tiles"
+                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["audio", "sound", "sfx", "bgm", "music"]):
+                    category = "audio"
+
                 # Check for corresponding base64 data
-                b64_file = os.path.join(base64_dir, f"{base_name}.b64.txt") if os.path.isdir(base64_dir) else None
-                meta_file = os.path.join(base64_dir, f"{base_name}.meta.json") if os.path.isdir(base64_dir) else None
-                
+                b64_file = _find_sidecar_file(base64_dir, file_name, base_name, category, ".b64.txt")
+                meta_file = _find_sidecar_file(base64_dir, file_name, base_name, category, ".meta.json")
+
                 has_b64 = bool(b64_file and os.path.isfile(b64_file))
                 metadata: Dict[str, Any] = {}
                 if meta_file and os.path.isfile(meta_file):
@@ -233,26 +326,18 @@ def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
                     except Exception:
                         pass
 
+                if metadata.get("category"):
+                    category = str(metadata["category"]).lower()
+
                 b64_preview = ""
                 b64_size = 0
-                if has_b64:
+                if has_b64 and b64_file:
                     b64_size = os.path.getsize(b64_file)
                     try:
                         with open(b64_file, "r", encoding="utf-8") as f_b64:
                             b64_preview = f_b64.read(120)
                     except Exception:
                         pass
-
-                # Determine category
-                category = "sprites"
-                if metadata.get("category"):
-                    category = str(metadata["category"]).lower()
-                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["vfx", "effect", "slash", "spark", "explosion", "magic", "fire", "ice", "thunder"]):
-                    category = "vfx"
-                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["tile", "ground", "wall", "floor"]):
-                    category = "tiles"
-                elif any(k in file_name.lower() or k in root_dir.lower() for k in ["audio", "sound", "sfx", "bgm", "music"]):
-                    category = "audio"
 
                 discovered_assets.append({
                     "file_name": file_name,
@@ -276,74 +361,52 @@ def scan_source_assets(asset_source_path: str) -> Dict[str, Any]:
 
 
 def compare_assets(source_assets: List[Dict[str, Any]], game_assets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """
-    Compare assets in Source versus Game engine to determine differences.
-    Statuses:
-      - NEW: Present in source, missing from game.
-      - NEWER_IN_SOURCE: Present in both, but source has newer timestamp or different hash.
-      - IDENTICAL: Present in both with matching hash.
-      - OLDER_IN_SOURCE: Present in both, but game file is newer.
-    """
-    game_lookup_by_file = {item["file_name"]: item for item in game_assets}
-    game_lookup_by_base = {item["base_name"]: item for item in game_assets}
+    """Compare assets between source and game directories to identify diffs."""
+    game_dict = {item["file_name"]: item for item in game_assets}
+    diff_report = []
 
-    comparison_results = []
-
-    for src_item in source_assets:
-        file_name = src_item["file_name"]
-        base_name = src_item["base_name"]
-        
-        # Match against game
-        game_match = game_lookup_by_file.get(file_name) or game_lookup_by_base.get(base_name)
-
-        if not game_match:
-            status = "NEW"
-            status_label = "Not in Game"
-            diff_detail = "Asset exists in export folder but has not been installed into game engine."
-        else:
-            src_hash = src_item["sha256"]
-            game_hash = game_match["sha256"]
-            
-            if src_hash == game_hash:
-                status = "IDENTICAL"
-                status_label = "Installed (Identical)"
-                diff_detail = "File content matches exact SHA-256 hash in game."
-            elif src_item["modified_timestamp"] > game_match["modified_timestamp"]:
-                status = "NEWER_IN_SOURCE"
-                status_label = "Update Available"
-                diff_detail = f"Source is newer (Source: {src_item['modified_iso'][:19]} vs Game: {game_match['modified_iso'][:19]})."
-            else:
-                status = "DIFFERENT"
-                status_label = "Different Content"
-                diff_detail = f"Hashes differ (Source: {src_hash[:8]} vs Game: {game_hash[:8]})."
-
-        category = "sprites"
-        if game_match and game_match.get("category"):
-            category = game_match["category"]
-        elif src_item.get("category"):
-            category = src_item["category"]
-
-        comparison_results.append({
+    for src in source_assets:
+        file_name = src["file_name"]
+        item_diff = {
             "file_name": file_name,
-            "base_name": base_name,
-            "extension": src_item["extension"],
-            "category": category,
-            "source_info": src_item,
-            "game_info": game_match,
-            "status": status,
-            "status_label": status_label,
-            "diff_detail": diff_detail,
-            "has_base64": src_item.get("has_base64_file", False),
-            "game_has_base64": game_match.get("has_base64_data_uri", False) if game_match else False
-        })
+            "category": src.get("category", "sprites"),
+            "source": src,
+            "game": None,
+            "status": "UNKNOWN",
+            "reason": ""
+        }
 
-    return comparison_results
+        if file_name not in game_dict:
+            item_diff["status"] = "NEW"
+            item_diff["reason"] = "Present in source export but missing from game project"
+        else:
+            game_item = game_dict[file_name]
+            item_diff["game"] = game_item
+
+            if src["sha256"] == game_item["sha256"]:
+                if game_item.get("has_base64_data_uri"):
+                    item_diff["status"] = "IDENTICAL"
+                    item_diff["reason"] = "Files match exactly and base64 data URI is deployed"
+                else:
+                    item_diff["status"] = "MISSING_BASE64_IN_GAME"
+                    item_diff["reason"] = "Raw image identical but game manifest lacks Base64 Data URI"
+            else:
+                if src["modified_timestamp"] > game_item["modified_timestamp"]:
+                    item_diff["status"] = "NEWER_IN_SOURCE"
+                    item_diff["reason"] = "Source asset has newer timestamp and altered SHA-256"
+                else:
+                    item_diff["status"] = "MODIFIED_CONFLICT"
+                    item_diff["reason"] = "SHA-256 mismatch; game version timestamp is equal or newer"
+
+        diff_report.append(item_diff)
+
+    return diff_report
 
 
 def inject_sprite_manifest_record(manifest_path: str, record_dict: Dict[str, Any], backup: bool = True) -> bool:
     """
     Safely insert or update a sprite record in sprites_manifest.105a.bejson.
-    Enforces O(1) field-map cache and validates schema.
+    Supports both Format 105a implicit col-0 record_uuid and legacy explicit schemas.
     """
     if not os.path.isfile(manifest_path):
         logger.error("Manifest not found: %s", manifest_path)
@@ -358,59 +421,92 @@ def inject_sprite_manifest_record(manifest_path: str, record_dict: Dict[str, Any
         doc = json.load(f)
 
     fields = doc.get("Fields", [])
-    field_map = {f["name"]: idx for idx, f in enumerate(fields)}
-    values = doc.get("Values", [])
+    has_implicit_uuid = len(fields) > 0 and fields[0].get("name") not in ("record_uuid", "spr_uuid")
 
     slug = record_dict.get("spr_slug_code")
-    slug_idx = field_map.get("spr_slug_code")
-    if slug_idx is None:
-        logger.error("spr_slug_code field missing from manifest schema")
+    if not slug:
+        logger.error("spr_slug_code field missing from record_dict")
         return False
 
-    # Check if record already exists
-    existing_row_idx = None
-    for idx, row in enumerate(values):
-        if idx < len(values) and slug_idx < len(row) and row[slug_idx] == slug:
-            existing_row_idx = idx
-            break
+    values = doc.get("Values", [])
+    now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Build row matching fields length
-    target_row = [None] * len(fields)
-    for field_name, col_idx in field_map.items():
-        if field_name == "spr_uuid":
-            if existing_row_idx is not None and col_idx < len(values[existing_row_idx]):
-                target_row[col_idx] = values[existing_row_idx][col_idx]
-            else:
-                target_row[col_idx] = str(uuid.uuid4())
-        elif field_name == "spr_record_type":
-            target_row[col_idx] = "SpriteAssetManifest"
-        elif field_name == "spr_created_utc_timestamp":
-            target_row[col_idx] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        elif field_name in record_dict:
-            target_row[col_idx] = record_dict[field_name]
-        else:
-            # Defaults
-            if field_name == "spr_animation_sheet_type":
+    if has_implicit_uuid:
+        field_map = {f["name"]: idx + 1 for idx, f in enumerate(fields)}
+        slug_idx = field_map.get("spr_slug_code")
+        if slug_idx is None:
+            return False
+        existing_row_idx = next((i for i, r in enumerate(values) if slug_idx < len(r) and r[slug_idx] == slug), None)
+        target_row = [None] * (len(fields) + 1)
+        target_row[0] = values[existing_row_idx][0] if existing_row_idx is not None else str(uuid.uuid4())
+        for fname, col_idx in field_map.items():
+            if fname == "spr_created_utc_timestamp":
+                target_row[col_idx] = record_dict.get(fname, now_iso)
+            elif fname in record_dict:
+                target_row[col_idx] = record_dict[fname]
+            elif fname == "spr_record_type":
+                target_row[col_idx] = "SpriteAssetManifest"
+            elif fname == "spr_animation_sheet_type":
                 target_row[col_idx] = "DIRECTIONAL_4WAY"
-            elif field_name in ["spr_frame_width_px", "spr_frame_height_px"]:
+            elif fname in ("spr_frame_width_px", "spr_frame_height_px"):
                 target_row[col_idx] = 16
-            elif field_name in ["spr_total_frames_count"]:
+            elif fname == "spr_total_frames_count":
                 target_row[col_idx] = 1
-            elif field_name in ["spr_walk_frame_duration_ms_metric", "spr_attack_frame_duration_ms_metric"]:
+            elif fname in ("spr_walk_frame_duration_ms_metric", "spr_attack_frame_duration_ms_metric"):
                 target_row[col_idx] = 100
-            elif field_name == "spr_palette_tint_hex":
+            elif fname == "spr_palette_tint_hex":
                 target_row[col_idx] = "#000000"
-            elif field_name == "spr_image_source_data_uri":
-                target_row[col_idx] = record_dict.get("spr_image_source_data_uri", "")
             else:
                 target_row[col_idx] = ""
-
-    if existing_row_idx is not None:
-        values[existing_row_idx] = target_row
-        logger.info("Updated existing sprite manifest entry for %s", slug)
+        if existing_row_idx is not None:
+            values[existing_row_idx] = target_row
+            logger.info("Updated existing sprite manifest entry for %s", slug)
+        else:
+            values.append(target_row)
+            logger.info("Appended new sprite manifest entry for %s", slug)
     else:
-        values.append(target_row)
-        logger.info("Appended new sprite manifest entry for %s", slug)
+        field_map = {f["name"]: idx for idx, f in enumerate(fields)}
+        slug_idx = field_map.get("spr_slug_code")
+        if slug_idx is None:
+            logger.error("spr_slug_code field missing from manifest schema")
+            return False
+
+        existing_row_idx = next((idx for idx, row in enumerate(values) if slug_idx < len(row) and row[slug_idx] == slug), None)
+        target_row = [None] * len(fields)
+        for field_name, col_idx in field_map.items():
+            if field_name == "spr_uuid":
+                if existing_row_idx is not None and col_idx < len(values[existing_row_idx]):
+                    target_row[col_idx] = values[existing_row_idx][col_idx]
+                else:
+                    target_row[col_idx] = str(uuid.uuid4())
+            elif field_name == "spr_record_type":
+                target_row[col_idx] = "SpriteAssetManifest"
+            elif field_name == "spr_created_utc_timestamp":
+                target_row[col_idx] = now_iso
+            elif field_name in record_dict:
+                target_row[col_idx] = record_dict[field_name]
+            else:
+                if field_name == "spr_animation_sheet_type":
+                    target_row[col_idx] = "DIRECTIONAL_4WAY"
+                elif field_name in ["spr_frame_width_px", "spr_frame_height_px"]:
+                    target_row[col_idx] = 16
+                elif field_name in ["spr_total_frames_count"]:
+                    target_row[col_idx] = 1
+                elif field_name in ["spr_walk_frame_duration_ms_metric", "spr_attack_frame_duration_ms_metric"]:
+                    target_row[col_idx] = 100
+                elif field_name == "spr_palette_tint_hex":
+                    target_row[col_idx] = "#000000"
+                elif field_name == "spr_image_source_data_uri":
+                    target_row[col_idx] = record_dict.get("spr_image_source_data_uri", "")
+                else:
+                    target_row[col_idx] = ""
+
+        if existing_row_idx is not None:
+            values[existing_row_idx] = target_row
+            logger.info("Updated existing sprite manifest entry for %s", slug)
+        else:
+            values.append(target_row)
+            logger.info("Appended new sprite manifest entry for %s", slug)
 
     doc["Values"] = values
     with open(manifest_path, "w", encoding="utf-8") as f:
@@ -423,7 +519,9 @@ def import_asset_to_game(asset_name: str, source_path: str, game_root_path: str,
     """
     Import a single asset from source into the game engine.
     Copies raw file to public/assets/<category>/ and injects Base64 URI into manifest.
+    Auto-discovers sidecar Base64 files and generates Data URI if missing.
     """
+    game_root = resolve_game_root_path(game_root_path)
     result = {
         "success": False,
         "asset_name": asset_name,
@@ -432,11 +530,10 @@ def import_asset_to_game(asset_name: str, source_path: str, game_root_path: str,
         "error": None
     }
 
-    if not os.path.isdir(game_root_path):
-        result["error"] = f"Invalid game root: {game_root_path}"
+    if not os.path.isdir(game_root):
+        result["error"] = f"Invalid game root: {game_root}"
         return result
 
-    # Find raw image file in source
     raw_images_dir = os.path.join(source_path, "raw_images")
     base64_dir = os.path.join(source_path, "base64_data")
 
@@ -447,13 +544,23 @@ def import_asset_to_game(asset_name: str, source_path: str, game_root_path: str,
         if os.path.isfile(candidate):
             source_file_path = candidate
             break
+        # Also check category subdirectory
+        cand_cat = os.path.join(s_dir, category, asset_name)
+        if os.path.isfile(cand_cat):
+            source_file_path = cand_cat
+            break
+
+    if not source_file_path:
+        for root_d, _, files in os.walk(source_path):
+            if asset_name in files:
+                source_file_path = os.path.join(root_d, asset_name)
+                break
 
     if not source_file_path:
         result["error"] = f"Source file {asset_name} not found in {source_path}"
         return result
 
-    # Destination directory in game
-    dest_dir = os.path.join(game_root_path, "public", "assets", category)
+    dest_dir = os.path.join(game_root, "public", "assets", category)
     os.makedirs(dest_dir, exist_ok=True)
     dest_file_path = os.path.join(dest_dir, asset_name)
 
@@ -465,25 +572,36 @@ def import_asset_to_game(asset_name: str, source_path: str, game_root_path: str,
         result["error"] = f"Failed copying file: {err}"
         return result
 
-    # Inject Base64 data if requested and available
     if inject_base64:
         base_name = os.path.splitext(asset_name)[0]
-        b64_file = os.path.join(base64_dir, f"{base_name}.b64.txt")
-        meta_file = os.path.join(base64_dir, f"{base_name}.meta.json")
+        b64_file = _find_sidecar_file(base64_dir, asset_name, base_name, category, ".b64.txt")
+        meta_file = _find_sidecar_file(base64_dir, asset_name, base_name, category, ".meta.json")
 
         data_uri = ""
         metadata: Dict[str, Any] = {}
 
-        if os.path.isfile(b64_file):
+        if b64_file and os.path.isfile(b64_file):
             with open(b64_file, "r", encoding="utf-8") as f:
                 data_uri = f.read().strip()
-        
-        if os.path.isfile(meta_file):
+
+        if meta_file and os.path.isfile(meta_file):
             with open(meta_file, "r", encoding="utf-8") as f:
                 metadata = json.load(f)
 
+        if not data_uri and os.path.isfile(source_file_path):
+            try:
+                if HAS_GAMING_EDITORS:
+                    data_uri, _, _, _ = gaming_editors_core_file_to_data_uri(source_file_path)
+                else:
+                    with open(source_file_path, "rb") as f_src:
+                        raw_b = f_src.read()
+                    ext = os.path.splitext(source_file_path)[1].lower()
+                    mime = "image/png" if ext == ".png" else "image/svg+xml" if ext == ".svg" else "application/octet-stream"
+                    data_uri = f"data:{mime};base64,{base64.b64encode(raw_b).decode('ascii')}"
+            except Exception as exc:
+                logger.warning("Could not auto-generate data_uri: %s", exc)
+
         if data_uri:
-            # Record dictionary for manifest
             slug_code = f"spr_{base_name}" if not base_name.startswith("spr_") else base_name
             record = {
                 "spr_slug_code": slug_code,
@@ -497,9 +615,8 @@ def import_asset_to_game(asset_name: str, source_path: str, game_root_path: str,
                 "spr_image_source_data_uri": data_uri
             }
 
-            # Update raw manifest and public manifest
-            raw_manifest = os.path.join(game_root_path, "game_data", "raw", "sprites", "sprites_manifest.105a.bejson")
-            pub_manifest = os.path.join(game_root_path, "public", "data", "sprites", "sprites_manifest.105a.bejson")
+            raw_manifest = os.path.join(game_root, "game_data", "raw", "sprites", "sprites_manifest.105a.bejson")
+            pub_manifest = os.path.join(game_root, "public", "data", "sprites", "sprites_manifest.105a.bejson")
 
             raw_ok = inject_sprite_manifest_record(raw_manifest, record) if os.path.isfile(raw_manifest) else False
             pub_ok = inject_sprite_manifest_record(pub_manifest, record) if os.path.isfile(pub_manifest) else False

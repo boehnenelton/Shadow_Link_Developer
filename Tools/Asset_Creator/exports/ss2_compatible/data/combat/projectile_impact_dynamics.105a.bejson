@@ -14,91 +14,69 @@
   "Schema_Name": "Projectile_Impact_Dynamics_Registry",
   "Fields": [
     {
-      "name": "imp_uuid",
-      "type": "string",
-      "required": true,
-      "primary_key": true,
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000000"
-    },
-    {
       "name": "imp_record_type",
       "type": "string",
-      "required": true,
-      "enum": [
-        "ProjectileImpactDynamics"
-      ]
+      "field_uuid": "eaad1ee4-d476-4376-83d3-8b6656d604b5"
     },
     {
       "name": "object_type",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000001",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000001"
     },
     {
       "name": "surface_hardness",
       "type": "number",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000002",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000002"
     },
     {
       "name": "penetration_behavior",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000003",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000003"
     },
     {
       "name": "damage_multiplier",
       "type": "number",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000004",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000004"
     },
     {
       "name": "splash_particle_count",
       "type": "integer",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000005",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000005"
     },
     {
       "name": "kinetic_recoil_factor",
       "type": "number",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000006",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000006"
     },
     {
       "name": "primary_particle_color",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000007",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000007"
     },
     {
       "name": "secondary_particle_color",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000008",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000008"
     },
     {
       "name": "impact_vfx_preset",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000009",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000009"
     },
     {
       "name": "sound_cue_id",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000010",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000010"
     },
     {
       "name": "quiver_vibration_ms",
       "type": "integer",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000011",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000011"
     },
     {
       "name": "status_debuff_inflicted",
       "type": "string",
-      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000012",
-      "required": true
+      "field_uuid": "c4a5b6c7-4444-4000-8000-000000000012"
     }
   ],
   "Values": [
