@@ -465,6 +465,14 @@
           <span class="be-tool-btn__label">Tile Tool</span>
         </button>
 
+        <!-- Main Tool: Targeted Chunk Procedural & AI_Core Generator -->
+        <button type="button" class="be-tool-btn be-tool-btn--with-label" id="btn-tool-procgen" data-tool="procgen-tool" title="Targeted Chunk Procedural & AI_Core Generator">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span class="be-tool-btn__label">ProcGen</span>
+        </button>
+
         <!-- Active Layer Combo -->
         <div class="be-toolbar__combo-group">
           <span class="be-toolbar__label">Target Layer:</span>
@@ -561,7 +569,8 @@
         activeToolId: 'select-pan',
         activeOptionByTool: {
           'select-pan': 'pan-viewport',
-          'tile-tool': 'brush-1x1'
+          'tile-tool': 'brush-1x1',
+          'procgen-tool': 'auto'
         },
         activeTileId: 1, // Default stone paver
         activeLayer: 'ground', // ground, collision, decor, fringe
@@ -581,6 +590,13 @@
         levels: [],
         chunks: [],
         tiles: [],
+        biomes: [],
+        procgenBiome: 'forest',
+        procgenSeed: 777,
+        procgenClusterDensity: 1.0,
+        procgenScatterRate: 1.0,
+        procgenPrompt: '',
+        procgenLiveAi: false,
         undoStack: [],
         redoStack: []
       };
@@ -595,6 +611,7 @@
       const selectTargetLayer = document.getElementById('select-target-layer');
       const btnToolSelectPan = document.getElementById('btn-tool-select-pan');
       const btnToolTile = document.getElementById('btn-tool-tile');
+      const btnToolProcgen = document.getElementById('btn-tool-procgen');
       const btnToggleGrid = document.getElementById('btn-toggle-grid');
       const btnToggleCollision = document.getElementById('btn-toggle-collision');
       const btnZoomIn = document.getElementById('btn-zoom-in');
@@ -675,6 +692,38 @@
               icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2L22 11L20 20Z"/><path d="M18 11L11 4"/></svg>`
             }
           ]
+        },
+        'procgen-tool': {
+          id: 'procgen-tool',
+          label: 'ProcGen',
+          defaultOption: 'auto',
+          options: [
+            {
+              id: 'auto',
+              label: 'Biome Auto',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+            },
+            {
+              id: 'organic_cluster',
+              label: 'Organic Cluster',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="5"/><circle cx="16" cy="14" r="4"/><circle cx="8" cy="17" r="3"/></svg>`
+            },
+            {
+              id: 'cellular_cave',
+              label: 'Cellular Cave',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18L17 7l-5 5-4-6-5 14z"/></svg>`
+            },
+            {
+              id: 'bsp_rooms',
+              label: 'BSP Dungeon',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6h7v8"/></svg>`
+            },
+            {
+              id: 'ai_prompt',
+              label: 'AI_Core Prompt',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>`
+            }
+          ]
         }
       };
 
@@ -685,6 +734,9 @@
         state.activeToolId = toolId;
         btnToolSelectPan.classList.toggle('be-tool-btn--active', toolId === 'select-pan');
         btnToolTile.classList.toggle('be-tool-btn--active', toolId === 'tile-tool');
+        if (btnToolProcgen) {
+          btnToolProcgen.classList.toggle('be-tool-btn--active', toolId === 'procgen-tool');
+        }
         workspace.classList.toggle('be-workspace--panning', toolId === 'select-pan' && state.activeOptionByTool['select-pan'] === 'pan-viewport');
         renderToolOptions();
         updateHUD();
@@ -708,6 +760,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'be-tool-btn' + (isActive ? ' be-tool-btn--active' : '');
+          btn.dataset.optionId = opt.id;
           btn.title = opt.label;
           btn.innerHTML = `${opt.icon}<span class="be-tool-btn__label">${opt.label}</span>`;
           btn.addEventListener('click', () => setToolOption(state.activeToolId, opt.id));
@@ -754,6 +807,139 @@
             });
             toolOptionsTrack.appendChild(btn);
           });
+        }
+
+        // When ProcGen Tool is active, append Targeted Chunk Procedural & AI_Core Controls!
+        if (state.activeToolId === 'procgen-tool') {
+          // 1. Biome Preset Selector
+          const biomeGroup = document.createElement('div');
+          biomeGroup.className = 'be-toolbar__combo-group';
+          const biomeLbl = document.createElement('span');
+          biomeLbl.className = 'be-toolbar__label';
+          biomeLbl.textContent = 'Biome:';
+          const biomeSelect = document.createElement('select');
+          biomeSelect.id = 'procgen-biome-select';
+          biomeSelect.className = 'be-toolbar__select';
+          const biomeList = state.biomes.length ? state.biomes : [
+            { biome_slug_code: 'forest', biome_display_title: 'Hyrule Forest Clearing' },
+            { biome_slug_code: 'dark_grass', biome_display_title: 'Dark Hyrule Grassland' },
+            { biome_slug_code: 'dark_woods', biome_display_title: 'Lost Dark Woods' },
+            { biome_slug_code: 'village', biome_display_title: 'Kakariko Village Outpost' },
+            { biome_slug_code: 'mountains', biome_display_title: 'Death Mountain Crags' },
+            { biome_slug_code: 'cave', biome_display_title: 'Shadow Cavern Labyrinth' },
+            { biome_slug_code: 'subterranean_cave', biome_display_title: 'Deep Subterranean Cave' },
+            { biome_slug_code: 'castle', biome_display_title: 'Fortress Dungeon Keep' },
+            { biome_slug_code: 'sanctuary_obsidian', biome_display_title: 'Ganon Obsidian Sanctuary' },
+            { biome_slug_code: 'desert_sand', biome_display_title: 'Gerudo Dark Sands' }
+          ];
+          biomeList.forEach((b) => {
+            const opt = document.createElement('option');
+            opt.value = b.biome_slug_code;
+            opt.textContent = b.biome_display_title || b.biome_slug_code;
+            if (b.biome_slug_code === state.procgenBiome) opt.selected = true;
+            biomeSelect.appendChild(opt);
+          });
+          biomeSelect.addEventListener('change', () => {
+            state.procgenBiome = biomeSelect.value;
+          });
+          biomeGroup.appendChild(biomeLbl);
+          biomeGroup.appendChild(biomeSelect);
+          toolOptionsTrack.appendChild(biomeGroup);
+
+          // 2. Seed & Density Group
+          const seedGroup = document.createElement('div');
+          seedGroup.className = 'be-toolbar__combo-group';
+          const seedLbl = document.createElement('span');
+          seedLbl.className = 'be-toolbar__label';
+          seedLbl.textContent = 'Seed:';
+          const seedInput = document.createElement('input');
+          seedInput.type = 'number';
+          seedInput.id = 'procgen-seed-input';
+          seedInput.className = 'be-toolbar__select';
+          seedInput.style.width = '68px';
+          seedInput.value = state.procgenSeed;
+          seedInput.addEventListener('change', () => {
+            state.procgenSeed = parseInt(seedInput.value, 10) || 777;
+          });
+
+          const densityLbl = document.createElement('span');
+          densityLbl.className = 'be-toolbar__label';
+          densityLbl.textContent = 'Density:';
+          const densitySelect = document.createElement('select');
+          densitySelect.id = 'procgen-density-select';
+          densitySelect.className = 'be-toolbar__select';
+          [0.6, 1.0, 1.4, 1.8].forEach((val) => {
+            const opt = document.createElement('option');
+            opt.value = String(val);
+            opt.textContent = `${val}x`;
+            if (Math.abs(state.procgenClusterDensity - val) < 0.05) opt.selected = true;
+            densitySelect.appendChild(opt);
+          });
+          densitySelect.addEventListener('change', () => {
+            state.procgenClusterDensity = parseFloat(densitySelect.value) || 1.0;
+            state.procgenScatterRate = state.procgenClusterDensity;
+          });
+
+          seedGroup.appendChild(seedLbl);
+          seedGroup.appendChild(seedInput);
+          seedGroup.appendChild(densityLbl);
+          seedGroup.appendChild(densitySelect);
+          toolOptionsTrack.appendChild(seedGroup);
+
+          // 3. AI_Core Prompt Input
+          const aiGroup = document.createElement('div');
+          aiGroup.className = 'be-toolbar__combo-group';
+          const aiLbl = document.createElement('span');
+          aiLbl.className = 'be-toolbar__label';
+          aiLbl.textContent = 'AI_Core:';
+          const promptInput = document.createElement('input');
+          promptInput.type = 'text';
+          promptInput.id = 'procgen-prompt-input';
+          promptInput.className = 'be-toolbar__select';
+          promptInput.style.width = '210px';
+          promptInput.placeholder = 'Optional prompt (e.g. goblin camp with river)...';
+          promptInput.value = state.procgenPrompt;
+          promptInput.addEventListener('input', () => {
+            state.procgenPrompt = promptInput.value;
+          });
+
+          const liveLbl = document.createElement('label');
+          liveLbl.className = 'be-toolbar__label';
+          liveLbl.style.cssText = 'display:inline-flex;align-items:center;gap:3px;cursor:pointer;';
+          const liveChk = document.createElement('input');
+          liveChk.type = 'checkbox';
+          liveChk.id = 'procgen-live-ai';
+          liveChk.checked = state.procgenLiveAi;
+          liveChk.addEventListener('change', () => {
+            state.procgenLiveAi = liveChk.checked;
+          });
+          liveLbl.appendChild(liveChk);
+          liveLbl.appendChild(document.createTextNode('Live REST'));
+
+          aiGroup.appendChild(aiLbl);
+          aiGroup.appendChild(promptInput);
+          aiGroup.appendChild(liveLbl);
+          toolOptionsTrack.appendChild(aiGroup);
+
+          // 4. Generate Targeted Chunk Action Button
+          const genBtn = document.createElement('button');
+          genBtn.type = 'button';
+          genBtn.id = 'btn-run-procgen';
+          genBtn.className = 'be-tool-btn be-tool-btn--active be-tool-btn--with-label';
+          genBtn.title = 'Synthesize procedural layers onto active targeted chunk';
+          genBtn.innerHTML = `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="be-tool-btn__label">Generate Chunk</span>`;
+          genBtn.addEventListener('click', () => runTargetedProcGen(false));
+          toolOptionsTrack.appendChild(genBtn);
+
+          // 5. Randomize & Generate Button
+          const randBtn = document.createElement('button');
+          randBtn.type = 'button';
+          randBtn.id = 'btn-random-procgen';
+          randBtn.className = 'be-tool-btn be-tool-btn--with-label';
+          randBtn.title = 'Roll new random seed and synthesize targeted chunk';
+          randBtn.innerHTML = `<span class="be-tool-btn__label">Roll Seed</span>`;
+          randBtn.addEventListener('click', () => runTargetedProcGen(true));
+          toolOptionsTrack.appendChild(randBtn);
         }
       }
 
@@ -909,23 +1095,50 @@
 
         // Draw base color
         ctx.fillStyle = tile.color || '#3F3F46';
-        ctx.fillRect(x, y, size, size);
+        if (isOverlay) {
+          ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
+        } else {
+          ctx.fillRect(x, y, size, size);
+        }
 
-        // Pattern overlays for clarity
+        // Pattern overlays for visual distinction
         if (tile.pattern === 'bricks') {
-          ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+          ctx.strokeStyle = 'rgba(0,0,0,0.35)';
           ctx.lineWidth = 1;
           ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
         } else if (tile.pattern === 'crosshatch') {
-          ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+          ctx.strokeStyle = 'rgba(0,0,0,0.45)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(x, y); ctx.lineTo(x + size, y + size);
-          ctx.moveTo(x + size, y); ctx.lineTo(x, y + size);
+          ctx.moveTo(x + 2, y + 2); ctx.lineTo(x + size - 2, y + size - 2);
+          ctx.moveTo(x + size - 2, y + 2); ctx.lineTo(x + 2, y + size - 2);
           ctx.stroke();
         } else if (tile.pattern === 'waves') {
-          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
           ctx.fillRect(x + 2, y + size * 0.4, size - 4, size * 0.2);
+        } else if (tile.pattern === 'dots') {
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.fillRect(x + size * 0.25, y + size * 0.25, 2, 2);
+          ctx.fillRect(x + size * 0.65, y + size * 0.65, 2, 2);
+        } else if (tile.pattern === 'rough') {
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.fillRect(x + 3, y + 3, size * 0.35, size * 0.35);
+          ctx.fillRect(x + size * 0.5, y + size * 0.5, size * 0.3, size * 0.3);
+        } else if (tile.pattern === 'flame') {
+          ctx.fillStyle = '#FEF08A';
+          ctx.fillRect(x + size * 0.35, y + size * 0.35, size * 0.3, size * 0.3);
+        } else if (tile.pattern === 'box') {
+          ctx.strokeStyle = '#451A03';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 3, y + 3, size - 6, size - 6);
+        } else if (tile.pattern === 'spikes') {
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath();
+          ctx.moveTo(x + size * 0.5, y + 3);
+          ctx.lineTo(x + size - 3, y + size - 3);
+          ctx.lineTo(x + 3, y + size - 3);
+          ctx.closePath();
+          ctx.fill();
         }
       }
 
@@ -1160,6 +1373,9 @@
       /* Controls Bindings */
       btnToolSelectPan.addEventListener('click', () => setMainTool('select-pan'));
       btnToolTile.addEventListener('click', () => setMainTool('tile-tool'));
+      if (btnToolProcgen) {
+        btnToolProcgen.addEventListener('click', () => setMainTool('procgen-tool'));
+      }
 
       selectTargetLayer.addEventListener('change', () => {
         state.activeLayer = selectTargetLayer.value;
@@ -1328,7 +1544,18 @@
             state.tiles = tileData.tiles;
           }
 
-          // 3. Fetch Chunks List
+          // 3. Fetch Biomes Catalog
+          try {
+            const biomeRes = await fetch('/api/biomes');
+            const biomeData = await biomeRes.json();
+            if (biomeData.success) {
+              state.biomes = biomeData.biomes;
+            }
+          } catch (bErr) {
+            console.warn('Biomes fetch fallback', bErr);
+          }
+
+          // 4. Fetch Chunks List
           const chunkRes = await fetch('/api/chunks');
           const chunkData = await chunkRes.json();
           if (chunkData.success) {
@@ -1342,15 +1569,59 @@
             });
           }
 
-          // 4. Load initial chunk
+          // 5. Load initial chunk
           const initFile = state.chunks[0] ? state.chunks[0].filepath : '';
           await loadChunkByPath(initFile);
 
-          // 5. Initial Toolbar Rendering
+          // 6. Initial Toolbar Rendering
           setMainTool('select-pan');
           render();
         } catch (err) {
           showToast(`Init error: ${err.message}`);
+        }
+      }
+
+      async function runTargetedProcGen(randomizeSeed = false) {
+        if (!state.currentChunk) return;
+        if (randomizeSeed) {
+          state.procgenSeed = Math.floor(100 + Math.random() * 99899);
+          const seedEl = document.getElementById('procgen-seed-input');
+          if (seedEl) seedEl.value = state.procgenSeed;
+        }
+        recordUndoState();
+        const algoMode = state.activeOptionByTool['procgen-tool'] || 'auto';
+        const lvl = state.currentLevel || { lvl_slug_code: state.currentChunk.chk_lvl_slug_code || 'overworld_grid', lvl_uuid: state.currentChunk.chk_lvl_uuid_fk || 'fa8b5962-afc8-439c-966a-470241c6d3f2' };
+
+        try {
+          const res = await fetch('/api/chunk/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chunk: state.currentChunk,
+              lvl_slug_code: lvl.lvl_slug_code,
+              lvl_uuid_fk: lvl.lvl_uuid,
+              biome_slug: state.procgenBiome,
+              algorithm_mode: algoMode,
+              seed_number: state.procgenSeed,
+              cluster_density: state.procgenClusterDensity,
+              scatter_rate: state.procgenScatterRate,
+              prompt_instruction: state.procgenPrompt,
+              use_live_ai: state.procgenLiveAi
+            })
+          });
+          const data = await res.json();
+          if (data.success && data.chunk) {
+            state.currentChunk = data.chunk;
+            updateHUD();
+            render();
+            const meta = data.procgen_metadata || {};
+            const aiTag = meta.ai_dispatch_mode ? ` [${meta.ai_dispatch_mode}]` : '';
+            showToast(`Synthesized targeted chunk: ${meta.biome_slug || state.procgenBiome} (${meta.algorithm_mode || algoMode}, Seed ${meta.seed_number || state.procgenSeed})${aiTag}`);
+          } else {
+            showToast(`ProcGen error: ${data.error || 'Unknown error'}`);
+          }
+        } catch (err) {
+          showToast(`ProcGen request failed: ${err.message}`);
         }
       }
 

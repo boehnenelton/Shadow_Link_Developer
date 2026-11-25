@@ -7,10 +7,10 @@
   "Project_Modified_Date": "2026-11-25",
   "Project_Description": "Dual-toolbar BEHTML map editor, chunk loader, tile graphic asset painter, and BEJSON 105 matrix synchronization studio.",
   "Schema_Version": "1.8.0",
-  "Project_Version": "1.0.0",
-  "Package_Version": 100,
+  "Project_Version": "1.1.0",
+  "Package_Version": 101,
   "Project_GUID": "GUID_PLACEHOLDER",
-  "Versioned_UUID": "1b3e9441-2678-43bb-a329-87bfd19a4e21",
+  "Versioned_UUID": "7f4a2198-9c12-4e85-b6a3-3d91f0e82c11",
   "Is_Registered": false,
   "Type": "app",
   "Status": "Active",
@@ -82,18 +82,21 @@
   ],
   "Values": [
     [
+      "1.1.0 | 2026-11-25 | Added targeted-chunk Procedural & AI_Core Generation Engine (map_editor_procgen.py), standalone 49-col CLI test utility (procgen_cli.py), bundled Lib_PY/AI_Core, expanded 20-tile biome catalog, and wired ProcGen dual-toolbar controls."
+    ],
+    [
       "1.0.0 | 2026-11-25 | Initial release of Map Editor Studio adopting canonical BEHTML dual-toolbar template, dynamic chunk loader, tile graphic asset painter, and BEJSON 105 persistence."
     ],
     [
       "Map_Editor_Studio",
-      "1.0.0",
-      "100",
+      "1.1.0",
+      "101",
       "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Development_Tools/Map_Editor",
       "GUID_PLACEHOLDER",
-      "1b3e9441-2678-43bb-a329-87bfd19a4e21",
+      "7f4a2198-9c12-4e85-b6a3-3d91f0e82c11",
       "f1b2c3d4-2222-4000-8000-000000000003",
       "Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton",
-      "Dual-toolbar BEHTML map editor, chunk loader, tile graphic asset painter, and BEJSON 105 matrix synchronization studio.",
+      "Dual-toolbar BEHTML map editor, chunk loader, tile graphic asset painter, procedural biome generator, and BEJSON 105 matrix synchronization studio.",
       "app",
       "Active",
       "Map_Editor_Studio",
@@ -103,5 +106,5 @@
     ]
   ],
   "Project_Root_Path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Development_Tools/Map_Editor",
-  "Last_Modified": "2026-11-25T01:45:00Z"
+  "Last_Modified": "2026-11-25T04:24:00Z"
 }

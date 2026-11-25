@@ -137,6 +137,88 @@ class TestMapEditorCoreAndValidators(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertTrue(res.get_json()["success"])
 
+    def test_05_procgen_organic_cave_bsp_and_ai_core(self):
+        """Verify targeted chunk procedural generation across organic, cellular cave, BSP, and AI_Core."""
+        from lib.map_editor_procgen import (
+            load_biome_catalog,
+            generate_targeted_chunk,
+            render_chunk_ascii_preview,
+        )
+
+        biomes = load_biome_catalog()
+        self.assertGreaterEqual(len(biomes), 8)
+        biome_slugs = [b["biome_slug_code"] for b in biomes]
+        self.assertIn("forest", biome_slugs)
+        self.assertIn("cave", biome_slugs)
+        self.assertIn("sanctuary_obsidian", biome_slugs)
+
+        # 1. Organic Cluster synthesis
+        forest_chunk = generate_targeted_chunk(
+            lvl_slug_code="overworld_grid",
+            coord_x=0,
+            coord_y=0,
+            biome_slug="forest",
+            algorithm_mode="organic_cluster",
+            seed_number=777,
+        )
+        self.assertEqual(len(forest_chunk["ground_matrix"]), 16)
+        self.assertEqual(len(forest_chunk["collision_matrix"]), 16)
+        export_path = os.path.join(self.tmp_dir, "proc_forest.105a.bejson")
+        _, val_res = save_chunk_data(forest_chunk, export_path)
+        self.assertTrue(val_res.valid)
+
+        # 2. Cellular Cave synthesis
+        cave_chunk = generate_targeted_chunk(
+            lvl_slug_code="shadow_cave",
+            coord_x=1,
+            coord_y=2,
+            biome_slug="cave",
+            algorithm_mode="cellular_cave",
+            seed_number=404,
+        )
+        self.assertEqual(cave_chunk["procgen_metadata"]["algorithm_mode"], "cellular_cave")
+
+        # 3. AI_Core Prompt synthesis
+        ai_chunk = generate_targeted_chunk(
+            lvl_slug_code="overworld_grid",
+            coord_x=3,
+            coord_y=3,
+            prompt_instruction_text="goblin campsite in a forest clearing with river bridge",
+            seed_number=1337,
+            use_live_ai=False,
+        )
+        self.assertIn("ai_dispatch_mode", ai_chunk["procgen_metadata"])
+        preview_lines = render_chunk_ascii_preview(ai_chunk)
+        self.assertGreaterEqual(len(preview_lines), 18)
+
+    def test_06_flask_procgen_and_biomes_endpoints(self):
+        """Verify /api/biomes and /api/chunk/generate Flask endpoints."""
+        res_biomes = self.test_client.get("/api/biomes")
+        self.assertEqual(res_biomes.status_code, 200)
+        biomes_json = res_biomes.get_json()
+        self.assertTrue(biomes_json["success"])
+        self.assertGreaterEqual(len(biomes_json["biomes"]), 8)
+
+        res_gen = self.test_client.post(
+            "/api/chunk/generate",
+            json={
+                "lvl_slug_code": "overworld_grid",
+                "coord_x": 2,
+                "coord_y": 1,
+                "biome_slug": "forest",
+                "algorithm_mode": "organic_cluster",
+                "seed_number": 512,
+                "cluster_density": 1.2,
+                "scatter_rate": 1.2,
+            },
+        )
+        self.assertEqual(res_gen.status_code, 200)
+        gen_json = res_gen.get_json()
+        self.assertTrue(gen_json["success"])
+        self.assertEqual(gen_json["procgen_metadata"]["seed_number"], 512)
+        self.assertEqual(len(gen_json["chunk"]["ground_matrix"]), 16)
+
 
 if __name__ == "__main__":
     unittest.main()
+

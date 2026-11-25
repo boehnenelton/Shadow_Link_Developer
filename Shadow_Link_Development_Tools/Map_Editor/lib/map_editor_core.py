@@ -402,7 +402,17 @@ def load_tile_assets(game_root: Optional[str] = None) -> List[Dict[str, Any]]:
         {"tile_id": 6, "slug": "wooden_crate", "name": "Wooden Crate", "category": "DECOR_OVERLAY", "solid": True, "color": "#B45309", "pattern": "box", "data_uri": None},
         {"tile_id": 7, "slug": "spike_trap", "name": "Spike Trap", "category": "LIQUID_HAZARD", "solid": False, "color": "#DC2626", "pattern": "spikes", "data_uri": None},
         {"tile_id": 8, "slug": "torch_sconce", "name": "Wall Torch Sconce", "category": "DECOR_OVERLAY", "solid": False, "color": "#F59E0B", "pattern": "flame", "data_uri": None},
-        {"tile_id": 9, "slug": "fringe_canopy", "name": "Ceiling Stalactite", "category": "FRINGE_CANOPY", "solid": False, "color": "#27272A", "pattern": "fringe", "data_uri": None}
+        {"tile_id": 9, "slug": "fringe_canopy", "name": "Ceiling Stalactite", "category": "FRINGE_CANOPY", "solid": False, "color": "#27272A", "pattern": "fringe", "data_uri": None},
+        {"tile_id": 10, "slug": "grass_tile", "name": "Hyrule Grass", "category": "GROUND_TERRAIN", "solid": False, "color": "#15803D", "pattern": "dots", "data_uri": None},
+        {"tile_id": 11, "slug": "tall_grass", "name": "Dense Grass Cluster", "category": "GROUND_TERRAIN", "solid": False, "color": "#166534", "pattern": "rough", "data_uri": None},
+        {"tile_id": 12, "slug": "dirt_path", "name": "Dirt Trail", "category": "GROUND_TERRAIN", "solid": False, "color": "#78350F", "pattern": "dots", "data_uri": None},
+        {"tile_id": 13, "slug": "sand_tile", "name": "Gerudo Sand", "category": "GROUND_TERRAIN", "solid": False, "color": "#CA8A04", "pattern": "waves", "data_uri": None},
+        {"tile_id": 14, "slug": "obsidian_tile", "name": "Obsidian Floor", "category": "GROUND_TERRAIN", "solid": False, "color": "#3B0764", "pattern": "bricks", "data_uri": None},
+        {"tile_id": 15, "slug": "forest_bush", "name": "Thorn Bush", "category": "DECOR_OVERLAY", "solid": True, "color": "#22C55E", "pattern": "rough", "data_uri": None},
+        {"tile_id": 16, "slug": "apple_tree", "name": "Ancient Tree", "category": "DECOR_OVERLAY", "solid": True, "color": "#14532D", "pattern": "crosshatch", "data_uri": None},
+        {"tile_id": 17, "slug": "obsidian_pillar", "name": "Sanctuary Pillar", "category": "WALL_BOUNDARY", "solid": True, "color": "#581C87", "pattern": "bricks", "data_uri": None},
+        {"tile_id": 18, "slug": "desert_cactus", "name": "Desert Cactus", "category": "DECOR_OVERLAY", "solid": True, "color": "#4D7C0F", "pattern": "spikes", "data_uri": None},
+        {"tile_id": 19, "slug": "wild_flower", "name": "Wildflower Scatter", "category": "DECOR_OVERLAY", "solid": False, "color": "#F43F5E", "pattern": "flame", "data_uri": None}
     ]
 
     if os.path.isfile(manifest_path):

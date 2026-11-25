@@ -29,6 +29,10 @@ from lib.map_editor_core import (
     save_chunk_data,
     load_tile_assets
 )
+from lib.map_editor_procgen import (
+    load_biome_catalog,
+    generate_targeted_chunk
+)
 from lib.Core.lib_bejson_Core_bejson_validator import (
     validate_bejson,
     bejson_validator_get_report
@@ -233,6 +237,67 @@ def api_tiles():
     game_path = resolve_game_path(cfg)
     tiles = load_tile_assets(game_path)
     return jsonify({"success": True, "tiles": tiles})
+
+
+@app.route("/api/biomes", methods=["GET"])
+def api_biomes():
+    """Return available biome presets and procedural cluster/scatter configurations."""
+    cfg = load_config()
+    game_path = resolve_game_path(cfg)
+    biomes = load_biome_catalog(game_path)
+    return jsonify({"success": True, "biomes": biomes})
+
+
+@app.route("/api/chunk/generate", methods=["POST"])
+def api_generate_chunk():
+    """Synthesize procedural or AI_Core tile layers onto the targeted chunk."""
+    payload = request.get_json(force=True, silent=True) or {}
+    base_chunk = payload.get("chunk")
+    lvl_slug = payload.get("lvl_slug_code") or (base_chunk.get("chk_lvl_slug_code") if isinstance(base_chunk, dict) else "overworld_grid")
+    lvl_uuid = payload.get("lvl_uuid_fk") or (base_chunk.get("chk_lvl_uuid_fk") if isinstance(base_chunk, dict) else "fa8b5962-afc8-439c-966a-470241c6d3f2")
+    coord_x = int(payload.get("coord_x", base_chunk.get("chk_grid_coord_x_index", 0) if isinstance(base_chunk, dict) else 0))
+    coord_y = int(payload.get("coord_y", base_chunk.get("chk_grid_coord_y_index", 0) if isinstance(base_chunk, dict) else 0))
+
+    biome_slug = str(payload.get("biome_slug", "forest"))
+    algorithm_mode = str(payload.get("algorithm_mode", "auto"))
+    raw_seed = payload.get("seed_number")
+    seed_number = int(raw_seed) if raw_seed not in (None, "") else None
+    cluster_density = float(payload.get("cluster_density", 1.0))
+    scatter_rate = float(payload.get("scatter_rate", 1.0))
+    wall_fill_ratio = float(payload.get("wall_fill_ratio", 0.42))
+    carve_path = payload.get("carve_path")
+    perimeter_walls = payload.get("perimeter_walls")
+    prompt_text = payload.get("prompt_instruction")
+    use_live_ai = bool(payload.get("use_live_ai", False))
+    ai_model_name = str(payload.get("ai_model_name", "Gemini_3_6_Flash"))
+
+    try:
+        generated_chunk = generate_targeted_chunk(
+            base_chunk_data=base_chunk if isinstance(base_chunk, dict) else None,
+            lvl_slug_code=lvl_slug,
+            lvl_uuid_fk=lvl_uuid,
+            coord_x=coord_x,
+            coord_y=coord_y,
+            biome_slug=biome_slug,
+            algorithm_mode=algorithm_mode,
+            seed_number=seed_number,
+            cluster_density_multiplier=cluster_density,
+            scatter_rate_multiplier=scatter_rate,
+            wall_fill_ratio=wall_fill_ratio,
+            carve_path_flag=bool(carve_path) if carve_path is not None else None,
+            perimeter_wall_flag=bool(perimeter_walls) if perimeter_walls is not None else None,
+            prompt_instruction_text=prompt_text,
+            use_live_ai=use_live_ai,
+            ai_model_name=ai_model_name,
+        )
+        return jsonify({
+            "success": True,
+            "chunk": generated_chunk,
+            "procgen_metadata": generated_chunk.get("procgen_metadata", {}),
+        })
+    except Exception as exc:
+        logger.error("Procedural chunk generation failed: %s", exc)
+        return jsonify({"success": False, "error": str(exc)}), 400
 
 
 def main():
