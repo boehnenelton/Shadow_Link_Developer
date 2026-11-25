@@ -1,0 +1,18 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "game_root_path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Awakeing",
+  "asset_source_path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Development_Tools/Asset_Creator/exports",
+  "server_host": "127.0.0.1",
+  "server_port": 5056,
+  "default_tile_size_px": 16,
+  "default_chunk_cols": 16,
+  "default_chunk_rows": 16,
+  "layers": [
+    "ground",
+    "collision",
+    "decor",
+    "fringe"
+  ]
+}

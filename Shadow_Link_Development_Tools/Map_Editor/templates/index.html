@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Map Editor Studio · BEHTML Dual-Toolbar</title>
+  <style>
+    :root {
+      --be-white: #FFFFFF;
+      --be-black: #000000;
+      --be-red: #DE2626;
+      --be-red-hover: #EF4444;
+      --be-gray-100: #F4F4F5;
+      --be-gray-200: #E4E4E7;
+      --be-gray-800: #27272A;
+      --be-gray-900: #18181B;
+      --be-ry: 32px;
+      --be-font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --be-font-mono: 'Roboto Mono', 'Source Code Pro', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--be-white);
+      color: var(--be-black);
+      font-family: var(--be-font-ui);
+      font-size: 13px;
+      line-height: 1;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Spatial Root Shell */
+    .be-app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--be-white);
+    }
+
+    /* =========================================================
+       ROW 0 (Ry = 32px): Windows-Style Top Menu Bar
+       ========================================================= */
+    .be-menubar {
+      position: relative;
+      z-index: 100;
+      display: flex;
+      align-items: stretch;
+      height: var(--be-ry);
+      min-height: var(--be-ry);
+      max-height: var(--be-ry);
+      background-color: var(--be-black);
+      color: var(--be-white);
+      border-bottom: 1px solid var(--be-black);
+      overflow: visible;
+    }
+
+    .be-menubar__brand {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      font-weight: 700;
+      font-family: var(--be-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      background-color: var(--be-red);
+      color: var(--be-white);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .be-menubar__item {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .be-menubar__trigger {
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 12px;
+      border: 0;
+      background-color: var(--be-black);
+      color: var(--be-white);
+      font-family: var(--be-font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .be-menubar__trigger:hover,
+    .be-menubar__item--open .be-menubar__trigger {
+      background-color: var(--be-red);
+      color: var(--be-white);
+    }
+
+    .be-menubar__dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 180px;
+      background-color: var(--be-white);
+      color: var(--be-black);
+      border: 1px solid var(--be-black);
+      z-index: 200;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .be-menubar__item--open .be-menubar__dropdown {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .be-menubar__option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--be-ry);
+      padding: 0 12px;
+      border: 0;
+      border-bottom: 1px solid var(--be-gray-200);
+      background-color: var(--be-white);
+      color: var(--be-black);
+      font-family: var(--be-font-ui);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .be-menubar__option:last-child {
+      border-bottom: 0;
+    }
+
+    .be-menubar__option:hover {
+      background-color: var(--be-black);
+      color: var(--be-white);
+    }
+
+    .be-menubar__shortcut {
+      color: #71717A;
+      font-family: var(--be-font-mono);
+      font-size: 11px;
+      margin-left: 12px;
+    }
+    .be-menubar__option:hover .be-menubar__shortcut {
+      color: #A1A1AA;
+    }
+
+    /* =========================================================
+       ROW 1 & ROW 2 (Ry = 32px each): Dual Horizontal Toolbars
+       ========================================================= */
+    .be-toolbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: stretch;
+      flex-wrap: nowrap;
+      height: var(--be-ry);
+      min-height: var(--be-ry);
+      max-height: var(--be-ry);
+      width: 100%;
+      background-color: var(--be-white);
+      color: var(--be-black);
+      border-bottom: 1px solid var(--be-black);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .be-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .be-toolbar__track {
+      display: inline-flex;
+      align-items: stretch;
+      flex-wrap: nowrap;
+      height: 100%;
+      white-space: nowrap;
+    }
+
+    /* Toolbar Buttons */
+    .be-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 100%;
+      min-width: var(--be-ry);
+      padding: 0 8px;
+      border: 0;
+      border-right: 1px solid var(--be-black);
+      background-color: var(--be-white);
+      color: var(--be-black);
+      font-family: var(--be-font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .be-tool-btn:hover {
+      background-color: var(--be-black);
+      color: var(--be-white);
+    }
+
+    .be-tool-btn__icon {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Label hidden until selected or when explicitly forced */
+    .be-tool-btn__label {
+      display: none;
+    }
+    .be-tool-btn--with-label .be-tool-btn__label {
+      display: inline;
+    }
+
+    /* Active Tool State: red background, white text */
+    .be-tool-btn--active,
+    .be-tool-btn--active:hover {
+      padding: 0 10px;
+      background-color: var(--be-red);
+      color: var(--be-white);
+    }
+    .be-tool-btn--active .be-tool-btn__label {
+      display: inline;
+    }
+
+    /* Toolbar Combo Controls */
+    .be-toolbar__combo-group {
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 6px;
+      border-right: 1px solid var(--be-black);
+      background-color: var(--be-gray-100);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .be-toolbar__label {
+      font-family: var(--be-font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #52525B;
+    }
+
+    .be-toolbar__select {
+      height: 24px;
+      background-color: var(--be-white);
+      color: var(--be-black);
+      border: 1px solid var(--be-black);
+      font-family: var(--be-font-ui);
+      font-size: 12px;
+      padding: 0 6px;
+      cursor: pointer;
+      outline: none;
+    }
+    .be-toolbar__select:focus {
+      border-color: var(--be-red);
+    }
+
+    /* Swatch for Tile Options */
+    .be-tile-swatch {
+      width: 16px;
+      height: 16px;
+      border: 1px solid #000;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       WORKSPACE: Interactive 2D Canvas & HUD
+       ========================================================= */
+    .be-workspace {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      background-color: #121215;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+    .be-workspace--panning {
+      cursor: grab;
+    }
+    .be-workspace--panning:active {
+      cursor: grabbing;
+    }
+
+    #map-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Spatial HUD Overlay */
+    .be-hud {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: rgba(0, 0, 0, 0.85);
+      color: var(--be-white);
+      border: 1px solid var(--be-black);
+      padding: 6px 12px;
+      font-family: var(--be-font-mono);
+      font-size: 11px;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .be-hud__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .be-hud__val {
+      color: var(--be-red);
+      font-weight: 700;
+    }
+
+    /* Toast Notification */
+    .be-toast {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 250;
+      background-color: var(--be-black);
+      color: var(--be-white);
+      border-left: 4px solid var(--be-red);
+      padding: 10px 16px;
+      font-family: var(--be-font-mono);
+      font-size: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .be-toast--show {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="be-app" data-be-layout="dual-toolbar-shell">
+
+    <!-- ROW 0: File / Edit / View / Tools Menu Bar (Ry = 32px) -->
+    <nav class="be-menubar" data-be-row="0" aria-label="Main Menu">
+      <div class="be-menubar__brand">BEHTML · MAP EDITOR</div>
+
+      <div class="be-menubar__item" data-menu="file">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">File</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:new">New Chunk <span class="be-menubar__shortcut">Ctrl+N</span></button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:save">Save Chunk (105a) <span class="be-menubar__shortcut">Ctrl+S</span></button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:sync">Sync to Game <span class="be-menubar__shortcut">Ctrl+Shift+S</span></button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:validate">Validate Core Schema</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:reload">Reload Chunk</button>
+        </div>
+      </div>
+
+      <div class="be-menubar__item" data-menu="edit">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="edit:undo">Undo <span class="be-menubar__shortcut">Ctrl+Z</span></button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="edit:redo">Redo <span class="be-menubar__shortcut">Ctrl+Y</span></button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="edit:fill-layer">Fill Active Layer</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="edit:clear-layer">Clear Active Layer</button>
+        </div>
+      </div>
+
+      <div class="be-menubar__item" data-menu="view">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="view:reset">Reset Zoom & Pan</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="view:toggle-grid">Toggle Grid [G]</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="view:toggle-collision">Toggle Collision Overlay [C]</button>
+        </div>
+      </div>
+
+      <div class="be-menubar__item" data-menu="layer">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">Layer</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-select-layer="ground">Ground Terrain [1]</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-select-layer="collision">Collision Bitmask [2]</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-select-layer="decor">Decor Overlay [3]</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-select-layer="fringe">Fringe Canopy [4]</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ROW 1: Top Toolbar - Main Tools & Map Loader Combo (Ry = 32px) -->
+    <div class="be-toolbar be-toolbar--maintools" data-be-row="1" role="toolbar" aria-label="Main Tools">
+      <div class="be-toolbar__track" id="be-maintools-track">
+        <!-- Main Tool: Select / Pan -->
+        <button type="button" class="be-tool-btn be-tool-btn--with-label" id="btn-tool-select-pan" data-tool="select-pan" title="Select / Pan Tool">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4"/>
+            <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+            <path d="M10 10.5V5a2 2 0 0 0-4 0v9"/>
+            <path d="M18 11a2 2 0 1 1 4 0v4a7 7 0 0 1-7 7h-2c-2.8 0-4.5-1.4-5.7-3.4L4.2 13.5a2 2 0 0 1 3.2-2.4L9 13"/>
+          </svg>
+          <span class="be-tool-btn__label">Select / Pan</span>
+        </button>
+
+        <!-- Map Data Loader Combos -->
+        <div class="be-toolbar__combo-group">
+          <span class="be-toolbar__label">Level:</span>
+          <select id="select-level" class="be-toolbar__select" title="Game Level Selector"></select>
+
+          <span class="be-toolbar__label">Chunk:</span>
+          <select id="select-chunk" class="be-toolbar__select" title="Map Chunk Selector"></select>
+
+          <button type="button" class="be-tool-btn" id="btn-new-chunk" title="New Blank Chunk Matrix">
+            <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="be-tool-btn__label">New</span>
+          </button>
+        </div>
+
+        <!-- Main Tool: Tile Tool -->
+        <button type="button" class="be-tool-btn be-tool-btn--with-label" id="btn-tool-tile" data-tool="tile-tool" title="Tile Brush Tool">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span class="be-tool-btn__label">Tile Tool</span>
+        </button>
+
+        <!-- Active Layer Combo -->
+        <div class="be-toolbar__combo-group">
+          <span class="be-toolbar__label">Target Layer:</span>
+          <select id="select-target-layer" class="be-toolbar__select" title="Target Active Layer">
+            <option value="ground">Ground Terrain</option>
+            <option value="collision">Collision Bitmask</option>
+            <option value="decor">Decor Overlay</option>
+            <option value="fringe">Fringe Canopy</option>
+          </select>
+        </div>
+
+        <!-- Utility Buttons -->
+        <button type="button" class="be-tool-btn" id="btn-toggle-grid" title="Toggle Grid (G)">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="0"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+
+        <button type="button" class="be-tool-btn" id="btn-toggle-collision" title="Toggle Collision Overlay (C)">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </button>
+
+        <button type="button" class="be-tool-btn" id="btn-zoom-out" title="Zoom Out (-)">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+
+        <button type="button" class="be-tool-btn" id="btn-zoom-in" title="Zoom In (+)">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+
+        <button type="button" class="be-tool-btn be-tool-btn--with-label" id="btn-save-chunk" title="Save Chunk (105a)">
+          <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span class="be-tool-btn__label">Save (105a)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ROW 2: Bottom Toolbar - Dynamic Options Track (Ry = 32px) -->
+    <div class="be-toolbar be-toolbar--options" data-be-row="2" role="toolbar" aria-label="Dynamic Tool Options">
+      <div class="be-toolbar__track" id="be-tooloptions-track">
+        <!-- Dynamically rendered based on active tool (select-pan vs tile-tool) -->
+      </div>
+    </div>
+
+    <!-- WORKSPACE: High-Performance Canvas Stage -->
+    <main class="be-workspace" id="be-workspace" aria-label="Map Canvas Workspace">
+      <canvas id="map-canvas"></canvas>
+
+      <!-- Spatial HUD -->
+      <div class="be-hud" id="be-hud">
+        <div class="be-hud__item">Chunk: <span class="be-hud__val" id="hud-chunk">loading...</span></div>
+        <div class="be-hud__item">Tile: <span class="be-hud__val" id="hud-coords">(0, 0)</span></div>
+        <div class="be-hud__item">Layer: <span class="be-hud__val" id="hud-layer">GROUND</span></div>
+        <div class="be-hud__item">Brush: <span class="be-hud__val" id="hud-brush">1x1</span></div>
+        <div class="be-hud__item">Active Tile: <span class="be-hud__val" id="hud-tile">#1 Stone</span></div>
+        <div class="be-hud__item">Solid: <span class="be-hud__val" id="hud-solid">NO</span></div>
+        <div class="be-hud__item">Zoom: <span class="be-hud__val" id="hud-zoom">100%</span></div>
+      </div>
+
+      <!-- Toast Alerts -->
+      <div class="be-toast" id="be-toast">Notification</div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         STATE MANAGEMENT
+         ========================================================= */
+      const state = {
+        activeToolId: 'select-pan',
+        activeOptionByTool: {
+          'select-pan': 'pan-viewport',
+          'tile-tool': 'brush-1x1'
+        },
+        activeTileId: 1, // Default stone paver
+        activeLayer: 'ground', // ground, collision, decor, fringe
+        showGrid: true,
+        showCollision: true,
+        zoom: 2.0,
+        panX: 40,
+        panY: 40,
+        isDragging: false,
+        isPainting: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        cursorTileX: 0,
+        cursorTileY: 0,
+        currentLevel: null,
+        currentChunk: null,
+        levels: [],
+        chunks: [],
+        tiles: [],
+        undoStack: [],
+        redoStack: []
+      };
+
+      const canvas = document.getElementById('map-canvas');
+      const ctx = canvas.getContext('2d');
+      const workspace = document.getElementById('be-workspace');
+      const mainToolsTrack = document.getElementById('be-maintools-track');
+      const toolOptionsTrack = document.getElementById('be-tooloptions-track');
+      const selectLevel = document.getElementById('select-level');
+      const selectChunk = document.getElementById('select-chunk');
+      const selectTargetLayer = document.getElementById('select-target-layer');
+      const btnToolSelectPan = document.getElementById('btn-tool-select-pan');
+      const btnToolTile = document.getElementById('btn-tool-tile');
+      const btnToggleGrid = document.getElementById('btn-toggle-grid');
+      const btnToggleCollision = document.getElementById('btn-toggle-collision');
+      const btnZoomIn = document.getElementById('btn-zoom-in');
+      const btnZoomOut = document.getElementById('btn-zoom-out');
+      const btnSaveChunk = document.getElementById('btn-save-chunk');
+      const btnNewChunk = document.getElementById('btn-new-chunk');
+      const toast = document.getElementById('be-toast');
+
+      /* HUD elements */
+      const hudChunk = document.getElementById('hud-chunk');
+      const hudCoords = document.getElementById('hud-coords');
+      const hudLayer = document.getElementById('hud-layer');
+      const hudBrush = document.getElementById('hud-brush');
+      const hudTile = document.getElementById('hud-tile');
+      const hudSolid = document.getElementById('hud-solid');
+      const hudZoom = document.getElementById('hud-zoom');
+
+      function showToast(msg, duration = 3000) {
+        toast.textContent = msg;
+        toast.classList.add('be-toast--show');
+        setTimeout(() => toast.classList.remove('be-toast--show'), duration);
+      }
+
+      /* =========================================================
+         TOOL REGISTRY & OPTIONS DEFINITIONS
+         ========================================================= */
+      const TOOL_DEFINITIONS = {
+        'select-pan': {
+          id: 'select-pan',
+          label: 'Select / Pan',
+          defaultOption: 'pan-viewport',
+          options: [
+            {
+              id: 'pan-viewport',
+              label: 'Pan Canvas',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V5a2 2 0 0 0-4 0v9"/><path d="M18 11a2 2 0 1 1 4 0v4a7 7 0 0 1-7 7h-2c-2.8 0-4.5-1.4-5.7-3.4L4.2 13.5a2 2 0 0 1 3.2-2.4L9 13"/></svg>`
+            },
+            {
+              id: 'select-cell',
+              label: 'Inspect Cell',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+            },
+            {
+              id: 'box-select',
+              label: 'Box Region',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" stroke-dasharray="2 2"/></svg>`
+            }
+          ]
+        },
+        'tile-tool': {
+          id: 'tile-tool',
+          label: 'Tile Tool',
+          defaultOption: 'brush-1x1',
+          options: [
+            {
+              id: 'brush-1x1',
+              label: '1x1 Pencil',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="8" height="8"/></svg>`
+            },
+            {
+              id: 'brush-2x2',
+              label: '2x2 Block',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>`
+            },
+            {
+              id: 'brush-3x3',
+              label: '3x3 Stamp',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/></svg>`
+            },
+            {
+              id: 'brush-fill',
+              label: 'Flood Fill',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11l-8-8-8.5 8.5a2.12 2.12 0 0 0 0 3l5 5a2.12 2.12 0 0 0 3 0L19 11z"/><path d="M5 2c5 5 5 9 5 9"/></svg>`
+            },
+            {
+              id: 'brush-eraser',
+              label: 'Eraser',
+              icon: `<svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2L22 11L20 20Z"/><path d="M18 11L11 4"/></svg>`
+            }
+          ]
+        }
+      };
+
+      /* =========================================================
+         TOOL SELECTION & OPTIONS RENDERING
+         ========================================================= */
+      function setMainTool(toolId) {
+        state.activeToolId = toolId;
+        btnToolSelectPan.classList.toggle('be-tool-btn--active', toolId === 'select-pan');
+        btnToolTile.classList.toggle('be-tool-btn--active', toolId === 'tile-tool');
+        workspace.classList.toggle('be-workspace--panning', toolId === 'select-pan' && state.activeOptionByTool['select-pan'] === 'pan-viewport');
+        renderToolOptions();
+        updateHUD();
+      }
+
+      function setToolOption(toolId, optionId) {
+        state.activeOptionByTool[toolId] = optionId;
+        workspace.classList.toggle('be-workspace--panning', toolId === 'select-pan' && optionId === 'pan-viewport');
+        renderToolOptions();
+        updateHUD();
+      }
+
+      function renderToolOptions() {
+        toolOptionsTrack.innerHTML = '';
+        const def = TOOL_DEFINITIONS[state.activeToolId];
+        if (!def) return;
+
+        // Render tool-specific action options
+        def.options.forEach((opt) => {
+          const isActive = state.activeOptionByTool[state.activeToolId] === opt.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'be-tool-btn' + (isActive ? ' be-tool-btn--active' : '');
+          btn.title = opt.label;
+          btn.innerHTML = `${opt.icon}<span class="be-tool-btn__label">${opt.label}</span>`;
+          btn.addEventListener('click', () => setToolOption(state.activeToolId, opt.id));
+          toolOptionsTrack.appendChild(btn);
+        });
+
+        // When Tile Tool is active, append the Tile Graphic Assets Palette!
+        if (state.activeToolId === 'tile-tool') {
+          const sep = document.createElement('div');
+          sep.style.cssText = 'width: 1px; background: #000; height: 100%; margin: 0 4px;';
+          toolOptionsTrack.appendChild(sep);
+
+          const lbl = document.createElement('span');
+          lbl.className = 'be-toolbar__label';
+          lbl.style.cssText = 'display: inline-flex; align-items: center; padding: 0 8px;';
+          lbl.textContent = 'Graphic Palette:';
+          toolOptionsTrack.appendChild(lbl);
+
+          state.tiles.forEach((t) => {
+            const isSelected = state.activeTileId === t.tile_id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'be-tool-btn' + (isSelected ? ' be-tool-btn--active' : '');
+            btn.title = `${t.name} (ID: ${t.tile_id}, ${t.category})`;
+
+            const swatch = document.createElement('span');
+            swatch.className = 'be-tile-swatch';
+            swatch.style.backgroundColor = t.color || '#333';
+            if (t.data_uri) {
+              swatch.style.backgroundImage = `url(${t.data_uri})`;
+              swatch.style.backgroundSize = 'cover';
+            }
+
+            btn.appendChild(swatch);
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'be-tool-btn__label';
+            nameSpan.textContent = t.name;
+            btn.appendChild(nameSpan);
+
+            btn.addEventListener('click', () => {
+              state.activeTileId = t.tile_id;
+              renderToolOptions();
+              updateHUD();
+            });
+            toolOptionsTrack.appendChild(btn);
+          });
+        }
+      }
+
+      /* =========================================================
+         CANVAS ENGINE & TILE RENDERING
+         ========================================================= */
+      function resizeCanvas() {
+        const rect = workspace.getBoundingClientRect();
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        render();
+      }
+
+      function getTileSize() {
+        return 16 * state.zoom;
+      }
+
+      function render() {
+        const rect = workspace.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        // Draw dark background
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        if (!state.currentChunk) return;
+
+        const chunk = state.currentChunk;
+        const width = chunk.chk_width_tiles_count || 16;
+        const height = chunk.chk_height_tiles_count || 16;
+        const tileSize = getTileSize();
+
+        // Calculate chunk bounding box in screen coordinates
+        const chunkScreenX = state.panX;
+        const chunkScreenY = state.panY;
+        const chunkWidthPx = width * tileSize;
+        const chunkHeightPx = height * tileSize;
+
+        // Draw chunk bounds backdrop
+        ctx.fillStyle = '#121215';
+        ctx.fillRect(chunkScreenX, chunkScreenY, chunkWidthPx, chunkHeightPx);
+
+        // Render Ground Layer
+        for (let r = 0; r < height; r++) {
+          for (let c = 0; c < width; c++) {
+            const tileId = (chunk.ground_matrix[r] && chunk.ground_matrix[r][c]) ?? 0;
+            const x = chunkScreenX + c * tileSize;
+            const y = chunkScreenY + r * tileSize;
+            drawTile(ctx, tileId, x, y, tileSize);
+          }
+        }
+
+        // Render Decor Layer (if tile != 0)
+        if (chunk.decor_matrix && chunk.decor_matrix.length) {
+          for (let r = 0; r < height; r++) {
+            for (let c = 0; c < width; c++) {
+              const decorId = (chunk.decor_matrix[r] && chunk.decor_matrix[r][c]) ?? 0;
+              if (decorId > 0) {
+                const x = chunkScreenX + c * tileSize;
+                const y = chunkScreenY + r * tileSize;
+                drawTile(ctx, decorId, x, y, tileSize, true);
+              }
+            }
+          }
+        }
+
+        // Render Fringe Canopy Layer (if tile != 0)
+        if (chunk.fringe_matrix && chunk.fringe_matrix.length) {
+          for (let r = 0; r < height; r++) {
+            for (let c = 0; c < width; c++) {
+              const fringeId = (chunk.fringe_matrix[r] && chunk.fringe_matrix[r][c]) ?? 0;
+              if (fringeId > 0) {
+                const x = chunkScreenX + c * tileSize;
+                const y = chunkScreenY + r * tileSize;
+                drawTile(ctx, fringeId, x, y, tileSize, true);
+              }
+            }
+          }
+        }
+
+        // Render Collision Bitmask Overlay (semi-transparent red hatch)
+        if (state.showCollision && chunk.collision_matrix && chunk.collision_matrix.length) {
+          for (let r = 0; r < height; r++) {
+            for (let c = 0; c < width; c++) {
+              const isSolid = (chunk.collision_matrix[r] && chunk.collision_matrix[r][c]) === 1;
+              if (isSolid) {
+                const x = chunkScreenX + c * tileSize;
+                const y = chunkScreenY + r * tileSize;
+                ctx.fillStyle = 'rgba(222, 38, 38, 0.35)';
+                ctx.fillRect(x, y, tileSize, tileSize);
+                ctx.strokeStyle = '#DE2626';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x + 0.5, y + 0.5, tileSize - 1, tileSize - 1);
+              }
+            }
+          }
+        }
+
+        // Render Grid
+        if (state.showGrid) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+          ctx.lineWidth = 1;
+          for (let r = 0; r <= height; r++) {
+            const y = Math.floor(chunkScreenY + r * tileSize) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(chunkScreenX, y);
+            ctx.lineTo(chunkScreenX + chunkWidthPx, y);
+            ctx.stroke();
+          }
+          for (let c = 0; c <= width; c++) {
+            const x = Math.floor(chunkScreenX + c * tileSize) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, chunkScreenY);
+            ctx.lineTo(x, chunkScreenY + chunkHeightPx);
+            ctx.stroke();
+          }
+        }
+
+        // Outer chunk border
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(chunkScreenX, chunkScreenY, chunkWidthPx, chunkHeightPx);
+
+        // Render Active Hover Cursor Cell
+        if (state.cursorTileX >= 0 && state.cursorTileX < width && state.cursorTileY >= 0 && state.cursorTileY < height) {
+          const hoverX = chunkScreenX + state.cursorTileX * tileSize;
+          const hoverY = chunkScreenY + state.cursorTileY * tileSize;
+          ctx.strokeStyle = '#DE2626';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(hoverX, hoverY, tileSize, tileSize);
+
+          // Brush stamp preview
+          if (state.activeToolId === 'tile-tool') {
+            const brush = state.activeOptionByTool['tile-tool'];
+            let stampW = 1, stampH = 1;
+            if (brush === 'brush-2x2') { stampW = 2; stampH = 2; }
+            else if (brush === 'brush-3x3') { stampW = 3; stampH = 3; }
+            if (stampW > 1) {
+              ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(hoverX, hoverY, stampW * tileSize, stampH * tileSize);
+            }
+          }
+        }
+      }
+
+      function drawTile(ctx, tileId, x, y, size, isOverlay = false) {
+        const tile = state.tiles.find((t) => t.tile_id === tileId) || {
+          color: tileId === 0 ? '#18181B' : '#3F3F46',
+          name: 'Tile ' + tileId
+        };
+
+        // Draw base color
+        ctx.fillStyle = tile.color || '#3F3F46';
+        ctx.fillRect(x, y, size, size);
+
+        // Pattern overlays for clarity
+        if (tile.pattern === 'bricks') {
+          ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
+        } else if (tile.pattern === 'crosshatch') {
+          ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x + size, y + size);
+          ctx.moveTo(x + size, y); ctx.lineTo(x, y + size);
+          ctx.stroke();
+        } else if (tile.pattern === 'waves') {
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.fillRect(x + 2, y + size * 0.4, size - 4, size * 0.2);
+        }
+      }
+
+      /* =========================================================
+         COORDINATE MATH & INTERACTION
+         ========================================================= */
+      function screenToTile(screenX, screenY) {
+        if (!state.currentChunk) return { x: 0, y: 0 };
+        const tileSize = getTileSize();
+        const tileX = Math.floor((screenX - state.panX) / tileSize);
+        const tileY = Math.floor((screenY - state.panY) / tileSize);
+        return { x: tileX, y: tileY };
+      }
+
+      function recordUndoState() {
+        if (!state.currentChunk) return;
+        state.undoStack.push({
+          ground: JSON.parse(JSON.stringify(state.currentChunk.ground_matrix)),
+          collision: JSON.parse(JSON.stringify(state.currentChunk.collision_matrix)),
+          decor: JSON.parse(JSON.stringify(state.currentChunk.decor_matrix)),
+          fringe: JSON.parse(JSON.stringify(state.currentChunk.fringe_matrix))
+        });
+        if (state.undoStack.length > 30) state.undoStack.shift();
+        state.redoStack = [];
+      }
+
+      function undo() {
+        if (!state.undoStack.length || !state.currentChunk) return;
+        state.redoStack.push({
+          ground: JSON.parse(JSON.stringify(state.currentChunk.ground_matrix)),
+          collision: JSON.parse(JSON.stringify(state.currentChunk.collision_matrix)),
+          decor: JSON.parse(JSON.stringify(state.currentChunk.decor_matrix)),
+          fringe: JSON.parse(JSON.stringify(state.currentChunk.fringe_matrix))
+        });
+        const prev = state.undoStack.pop();
+        state.currentChunk.ground_matrix = prev.ground;
+        state.currentChunk.collision_matrix = prev.collision;
+        state.currentChunk.decor_matrix = prev.decor;
+        state.currentChunk.fringe_matrix = prev.fringe;
+        render();
+        showToast("Undo performed");
+      }
+
+      function redo() {
+        if (!state.redoStack.length || !state.currentChunk) return;
+        state.undoStack.push({
+          ground: JSON.parse(JSON.stringify(state.currentChunk.ground_matrix)),
+          collision: JSON.parse(JSON.stringify(state.currentChunk.collision_matrix)),
+          decor: JSON.parse(JSON.stringify(state.currentChunk.decor_matrix)),
+          fringe: JSON.parse(JSON.stringify(state.currentChunk.fringe_matrix))
+        });
+        const next = state.redoStack.pop();
+        state.currentChunk.ground_matrix = next.ground;
+        state.currentChunk.collision_matrix = next.collision;
+        state.currentChunk.decor_matrix = next.decor;
+        state.currentChunk.fringe_matrix = next.fringe;
+        render();
+        showToast("Redo performed");
+      }
+
+      function applyPaint(tileX, tileY) {
+        if (!state.currentChunk) return;
+        const chunk = state.currentChunk;
+        const width = chunk.chk_width_tiles_count || 16;
+        const height = chunk.chk_height_tiles_count || 16;
+        if (tileX < 0 || tileX >= width || tileY < 0 || tileY >= height) return;
+
+        let targetMatrix;
+        if (state.activeLayer === 'ground') targetMatrix = chunk.ground_matrix;
+        else if (state.activeLayer === 'collision') targetMatrix = chunk.collision_matrix;
+        else if (state.activeLayer === 'decor') targetMatrix = chunk.decor_matrix;
+        else if (state.activeLayer === 'fringe') targetMatrix = chunk.fringe_matrix;
+        if (!targetMatrix) return;
+
+        const brush = state.activeOptionByTool['tile-tool'];
+        const paintVal = (brush === 'brush-eraser') ? 0 : (state.activeLayer === 'collision' ? 1 : state.activeTileId);
+
+        let stampW = 1, stampH = 1;
+        if (brush === 'brush-2x2') { stampW = 2; stampH = 2; }
+        else if (brush === 'brush-3x3') { stampW = 3; stampH = 3; }
+        else if (brush === 'brush-fill') {
+          // Flood fill
+          const targetVal = targetMatrix[tileY][tileX];
+          if (targetVal === paintVal) return;
+          const queue = [[tileX, tileY]];
+          const visited = new Set();
+          while (queue.length) {
+            const [cx, cy] = queue.pop();
+            const key = `${cx}_${cy}`;
+            if (visited.has(key)) continue;
+            visited.add(key);
+            if (cx < 0 || cx >= width || cy < 0 || cy >= height) continue;
+            if (targetMatrix[cy][cx] === targetVal) {
+              targetMatrix[cy][cx] = paintVal;
+              queue.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+            }
+          }
+          render();
+          return;
+        }
+
+        for (let dy = 0; dy < stampH; dy++) {
+          for (let dx = 0; dx < stampW; dx++) {
+            const px = tileX + dx;
+            const py = tileY + dy;
+            if (px >= 0 && px < width && py >= 0 && py < height) {
+              targetMatrix[py][px] = paintVal;
+            }
+          }
+        }
+        render();
+      }
+
+      function updateHUD() {
+        if (!state.currentChunk) return;
+        const chunk = state.currentChunk;
+        const width = chunk.chk_width_tiles_count || 16;
+        const height = chunk.chk_height_tiles_count || 16;
+        hudChunk.textContent = `${chunk.chk_lvl_slug_code || 'level'} [${chunk.chk_grid_coord_x_index || 0}, ${chunk.chk_grid_coord_y_index || 0}]`;
+        hudCoords.textContent = `(${state.cursorTileX}, ${state.cursorTileY})`;
+        hudLayer.textContent = state.activeLayer.toUpperCase();
+        hudBrush.textContent = state.activeOptionByTool[state.activeToolId] || '1x1';
+
+        const tileDef = state.tiles.find((t) => t.tile_id === state.activeTileId);
+        hudTile.textContent = tileDef ? `#${tileDef.tile_id} ${tileDef.name}` : `#${state.activeTileId}`;
+
+        let isSolid = false;
+        if (state.cursorTileX >= 0 && state.cursorTileX < width && state.cursorTileY >= 0 && state.cursorTileY < height) {
+          isSolid = (chunk.collision_matrix[state.cursorTileY] && chunk.collision_matrix[state.cursorTileY][state.cursorTileX]) === 1;
+        }
+        hudSolid.textContent = isSolid ? 'YES' : 'NO';
+        hudZoom.textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      /* =========================================================
+         EVENT LISTENERS & WORKSPACE GESTURES
+         ========================================================= */
+      workspace.addEventListener('mousedown', (e) => {
+        const rect = workspace.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        if (e.button === 1 || (state.activeToolId === 'select-pan' && state.activeOptionByTool['select-pan'] === 'pan-viewport') || e.spaceKey) {
+          // Pan mode
+          state.isDragging = true;
+          state.dragStartX = mouseX - state.panX;
+          state.dragStartY = mouseY - state.panY;
+        } else if (state.activeToolId === 'tile-tool') {
+          // Tile paint mode
+          state.isPainting = true;
+          recordUndoState();
+          const { x, y } = screenToTile(mouseX, mouseY);
+          applyPaint(x, y);
+        } else if (state.activeToolId === 'select-pan' && state.activeOptionByTool['select-pan'] === 'select-cell') {
+          // Cell inspect
+          const { x, y } = screenToTile(mouseX, mouseY);
+          showToast(`Selected cell (${x}, ${y}) | Ground: ${state.currentChunk.ground_matrix[y]?.[x]} | Solid: ${state.currentChunk.collision_matrix[y]?.[x]}`);
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = workspace.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        if (state.isDragging) {
+          state.panX = mouseX - state.dragStartX;
+          state.panY = mouseY - state.dragStartY;
+          render();
+        } else {
+          const { x, y } = screenToTile(mouseX, mouseY);
+          state.cursorTileX = x;
+          state.cursorTileY = y;
+          updateHUD();
+          render();
+
+          if (state.isPainting && state.activeToolId === 'tile-tool') {
+            applyPaint(x, y);
+          }
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+        state.isPainting = false;
+      });
+
+      workspace.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.2 : -0.2;
+        const newZoom = Math.max(0.5, Math.min(6.0, state.zoom + delta));
+        state.zoom = parseFloat(newZoom.toFixed(1));
+        updateHUD();
+        render();
+      }, { passive: false });
+
+      /* Keyboard Shortcuts */
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.key === 'g' || e.key === 'G') {
+          state.showGrid = !state.showGrid;
+          render();
+          showToast(`Grid: ${state.showGrid ? 'ON' : 'OFF'}`);
+        } else if (e.key === 'c' || e.key === 'C') {
+          state.showCollision = !state.showCollision;
+          render();
+          showToast(`Collision Overlay: ${state.showCollision ? 'ON' : 'OFF'}`);
+        } else if (e.key === '1') {
+          selectTargetLayer.value = 'ground';
+          selectTargetLayer.dispatchEvent(new Event('change'));
+        } else if (e.key === '2') {
+          selectTargetLayer.value = 'collision';
+          selectTargetLayer.dispatchEvent(new Event('change'));
+        } else if (e.key === '3') {
+          selectTargetLayer.value = 'decor';
+          selectTargetLayer.dispatchEvent(new Event('change'));
+        } else if (e.key === '4') {
+          selectTargetLayer.value = 'fringe';
+          selectTargetLayer.dispatchEvent(new Event('change'));
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveChunk(e.shiftKey);
+        }
+      });
+
+      /* Controls Bindings */
+      btnToolSelectPan.addEventListener('click', () => setMainTool('select-pan'));
+      btnToolTile.addEventListener('click', () => setMainTool('tile-tool'));
+
+      selectTargetLayer.addEventListener('change', () => {
+        state.activeLayer = selectTargetLayer.value;
+        updateHUD();
+        showToast(`Target Layer: ${state.activeLayer.toUpperCase()}`);
+      });
+
+      btnToggleGrid.addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        render();
+        showToast(`Grid: ${state.showGrid ? 'ON' : 'OFF'}`);
+      });
+
+      btnToggleCollision.addEventListener('click', () => {
+        state.showCollision = !state.showCollision;
+        render();
+        showToast(`Collision: ${state.showCollision ? 'ON' : 'OFF'}`);
+      });
+
+      btnZoomIn.addEventListener('click', () => {
+        state.zoom = Math.min(6.0, parseFloat((state.zoom + 0.5).toFixed(1)));
+        updateHUD();
+        render();
+      });
+
+      btnZoomOut.addEventListener('click', () => {
+        state.zoom = Math.max(0.5, parseFloat((state.zoom - 0.5).toFixed(1)));
+        updateHUD();
+        render();
+      });
+
+      btnSaveChunk.addEventListener('click', () => saveChunk(false));
+
+      btnNewChunk.addEventListener('click', async () => {
+        const lvl = state.currentLevel || { lvl_slug_code: 'shadow_cave', lvl_uuid: 'fa8b5962-afc8-439c-966a-470241c6d3f0' };
+        try {
+          const res = await fetch('/api/chunk/new', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lvl_slug_code: lvl.lvl_slug_code,
+              lvl_uuid_fk: lvl.lvl_uuid,
+              chk_width_tiles_count: 16,
+              chk_height_tiles_count: 16
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            state.currentChunk = data.chunk;
+            updateHUD();
+            render();
+            showToast(`Created blank chunk for ${lvl.lvl_slug_code}`);
+          }
+        } catch (err) {
+          showToast(`Error creating chunk: ${err.message}`);
+        }
+      });
+
+      selectLevel.addEventListener('change', () => {
+        const selectedSlug = selectLevel.value;
+        state.currentLevel = state.levels.find((l) => l.lvl_slug_code === selectedSlug) || null;
+        updateHUD();
+      });
+
+      selectChunk.addEventListener('change', () => {
+        const filepath = selectChunk.value;
+        if (filepath) loadChunkByPath(filepath);
+      });
+
+      /* Menu Bar dropdown toggle */
+      const menuItems = Array.from(document.querySelectorAll('.be-menubar__item'));
+      function closeAllMenus() {
+        menuItems.forEach((m) => m.classList.remove('be-menubar__item--open'));
+      }
+      menuItems.forEach((item) => {
+        const trigger = item.querySelector('.be-menubar__trigger');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = item.classList.contains('be-menubar__item--open');
+          closeAllMenus();
+          if (!isOpen) item.classList.add('be-menubar__item--open');
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.be-menubar')) closeAllMenus();
+      });
+
+      // Menu Actions
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const act = btn.dataset.action;
+          closeAllMenus();
+          if (act === 'file:new') btnNewChunk.click();
+          else if (act === 'file:save') saveChunk(false);
+          else if (act === 'file:sync') saveChunk(true);
+          else if (act === 'file:validate') validateCurrentChunk();
+          else if (act === 'file:reload') {
+            if (selectChunk.value) loadChunkByPath(selectChunk.value);
+          } else if (act === 'edit:undo') undo();
+          else if (act === 'edit:redo') redo();
+          else if (act === 'view:reset') {
+            state.zoom = 2.0;
+            state.panX = 40;
+            state.panY = 40;
+            render();
+            updateHUD();
+          } else if (act === 'view:toggle-grid') btnToggleGrid.click();
+          else if (act === 'view:toggle-collision') btnToggleCollision.click();
+          else if (act === 'edit:fill-layer') {
+            recordUndoState();
+            const chunk = state.currentChunk;
+            const w = chunk.chk_width_tiles_count, h = chunk.chk_height_tiles_count;
+            const target = state.activeLayer === 'ground' ? chunk.ground_matrix :
+                           state.activeLayer === 'collision' ? chunk.collision_matrix :
+                           state.activeLayer === 'decor' ? chunk.decor_matrix : chunk.fringe_matrix;
+            const val = state.activeLayer === 'collision' ? 1 : state.activeTileId;
+            for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) target[r][c] = val;
+            render();
+            showToast(`Filled ${state.activeLayer} layer`);
+          } else if (act === 'edit:clear-layer') {
+            recordUndoState();
+            const chunk = state.currentChunk;
+            const w = chunk.chk_width_tiles_count, h = chunk.chk_height_tiles_count;
+            const target = state.activeLayer === 'ground' ? chunk.ground_matrix :
+                           state.activeLayer === 'collision' ? chunk.collision_matrix :
+                           state.activeLayer === 'decor' ? chunk.decor_matrix : chunk.fringe_matrix;
+            for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) target[r][c] = 0;
+            render();
+            showToast(`Cleared ${state.activeLayer} layer`);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-select-layer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectTargetLayer.value = btn.dataset.selectLayer;
+          selectTargetLayer.dispatchEvent(new Event('change'));
+          closeAllMenus();
+        });
+      });
+
+      /* =========================================================
+         BACKEND API INTEGRATION
+         ========================================================= */
+      async function initData() {
+        try {
+          // 1. Fetch Levels
+          const levRes = await fetch('/api/levels');
+          const levData = await levRes.json();
+          if (levData.success) {
+            state.levels = levData.levels;
+            selectLevel.innerHTML = '';
+            state.levels.forEach((l) => {
+              const opt = document.createElement('option');
+              opt.value = l.lvl_slug_code;
+              opt.textContent = `${l.lvl_display_title || l.lvl_slug_code}`;
+              selectLevel.appendChild(opt);
+            });
+            state.currentLevel = state.levels[0] || null;
+          }
+
+          // 2. Fetch Tiles
+          const tileRes = await fetch('/api/tiles');
+          const tileData = await tileRes.json();
+          if (tileData.success) {
+            state.tiles = tileData.tiles;
+          }
+
+          // 3. Fetch Chunks List
+          const chunkRes = await fetch('/api/chunks');
+          const chunkData = await chunkRes.json();
+          if (chunkData.success) {
+            state.chunks = chunkData.chunks;
+            selectChunk.innerHTML = '';
+            state.chunks.forEach((c) => {
+              const opt = document.createElement('option');
+              opt.value = c.filepath;
+              opt.textContent = `${c.filename} ${c.is_game_file ? '[GAME]' : '[LOCAL]'}`;
+              selectChunk.appendChild(opt);
+            });
+          }
+
+          // 4. Load initial chunk
+          const initFile = state.chunks[0] ? state.chunks[0].filepath : '';
+          await loadChunkByPath(initFile);
+
+          // 5. Initial Toolbar Rendering
+          setMainTool('select-pan');
+          render();
+        } catch (err) {
+          showToast(`Init error: ${err.message}`);
+        }
+      }
+
+      async function loadChunkByPath(filepath) {
+        try {
+          const url = filepath ? `/api/chunk?filepath=${encodeURIComponent(filepath)}` : '/api/chunk';
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data.success) {
+            state.currentChunk = data.chunk;
+            updateHUD();
+            render();
+            showToast(`Loaded ${data.chunk.filename}`);
+          }
+        } catch (err) {
+          showToast(`Failed loading chunk: ${err.message}`);
+        }
+      }
+
+      async function saveChunk(syncToGame = false) {
+        if (!state.currentChunk) return;
+        try {
+          const res = await fetch('/api/chunk/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chunk: state.currentChunk,
+              sync_to_game: syncToGame
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            showToast(`Saved chunk (Core Valid: ${data.validation_valid}) ${syncToGame ? 'and synced to game' : ''}`);
+          } else {
+            showToast(`Save error: ${data.error}`);
+          }
+        } catch (err) {
+          showToast(`Save failed: ${err.message}`);
+        }
+      }
+
+      async function validateCurrentChunk() {
+        if (!state.currentChunk) return;
+        try {
+          const res = await fetch('/api/chunk/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chunk: state.currentChunk })
+          });
+          const data = await res.json();
+          if (data.success) {
+            if (data.valid) {
+              showToast('Core Validator: Schema is 100% VALID BEJSON 105a');
+            } else {
+              showToast(`Core Validator Errors: ${data.errors.join(', ')}`);
+            }
+          }
+        } catch (err) {
+          showToast(`Validation request failed: ${err.message}`);
+        }
+      }
+
+      // Initial layout sizing & boot
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        initData();
+      });
+    })();
+  </script>
+</body>
+</html>

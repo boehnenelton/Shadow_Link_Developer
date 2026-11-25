@@ -14,3 +14,6 @@ node_modules/
 # OS artifacts
 .DS_Store
 Thumbs.db
+
+# Isolated sibling game project (governed by its own repository)
+Shadow_Link_Awakeing/
