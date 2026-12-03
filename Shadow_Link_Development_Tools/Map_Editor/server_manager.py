@@ -44,6 +44,32 @@ def get_configured_port() -> int:
     return 5056
 
 
+
+
+def _kill_process_group(pid: int) -> None:
+    """Terminate an entire background process group cleanly on startup failure."""
+    try:
+        os.killpg(os.getpgid(pid), signal.SIGTERM)
+    except Exception:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except Exception:
+            pass
+
+
+def _pid_matches_app(pid: int) -> bool:
+    """Guard against PID reuse by verifying /proc/{pid}/cmdline references this app."""
+    try:
+        cmdline_path = f"/proc/{pid}/cmdline"
+        if os.path.isfile(cmdline_path):
+            with open(cmdline_path, "rb") as f:
+                raw = f.read().replace(b"\x00", b" ").decode("utf-8", errors="ignore")
+            return "app.py" in raw or os.path.basename(SCRIPT_PATH) in raw
+    except Exception:
+        pass
+    return True
+
+
 def get_pid() -> Optional[int]:
     """Retrieve running process ID from .server.pid if valid."""
     if not os.path.isfile(PID_FILE):
@@ -52,6 +78,12 @@ def get_pid() -> Optional[int]:
         with open(PID_FILE, "r", encoding="utf-8") as f:
             pid = int(f.read().strip())
         os.kill(pid, 0)
+        if not _pid_matches_app(pid):
+            try:
+                os.remove(PID_FILE)
+            except OSError:
+                pass
+            return None
         return pid
     except (ValueError, OSError, ProcessLookupError):
         if os.path.isfile(PID_FILE):
@@ -60,6 +92,10 @@ def get_pid() -> Optional[int]:
             except OSError:
                 pass
         return None
+
+
+def is_server_healthy(port: int, timeout: float = 1.0) -> bool:
+    return is_server_responding(port, timeout=timeout)
 
 
 def is_server_responding(port: int, timeout: float = 1.0) -> bool:
@@ -169,7 +205,13 @@ def start_server(open_browser: bool = True) -> Tuple[bool, str]:
         note_str = f" ({', '.join(status_note)})" if status_note else ""
         return True, f"Map Editor Studio live at {url}{note_str}"
     else:
-        return True, f"Server process started (PID: {proc.pid}) but health probe timed out. Check {LOG_FILE}"
+        _kill_process_group(proc.pid)
+        if os.path.isfile(PID_FILE):
+            try:
+                os.remove(PID_FILE)
+            except OSError:
+                pass
+        return False, f"Server health probe timed out (PID: {proc.pid} terminated). Check {LOG_FILE}"
 
 
 def stop_server() -> Tuple[bool, str]:

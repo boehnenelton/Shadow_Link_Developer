@@ -109,6 +109,14 @@ def _find_sidecar_file(base64_dir: Optional[str], file_name: str, base_name: str
     return None
 
 
+
+def _resolve_rel_cfg_path(raw_path: str, base_dir: str) -> str:
+    if not raw_path:
+        return raw_path
+    if os.path.isabs(raw_path):
+        return raw_path
+    return os.path.normpath(os.path.join(base_dir, raw_path))
+
 def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     """Load the JSON configuration file."""
     target_path = config_path or DEFAULT_CONFIG_PATH
@@ -124,6 +132,11 @@ def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
         }
     with open(target_path, "r", encoding="utf-8") as file_handle:
         data = json.load(file_handle)
+    _tool_base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if isinstance(data, dict):
+        for _pk in ("game_root_path", "asset_source_path"):
+            if isinstance(data.get(_pk), str) and data[_pk]:
+                data[_pk] = _resolve_rel_cfg_path(data[_pk], _tool_base)
     # Check if game_root_path drifted and resolve it
     if "game_root_path" in data:
         data["game_root_path"] = resolve_game_root_path(data["game_root_path"])

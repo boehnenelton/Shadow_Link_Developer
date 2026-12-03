@@ -139,4 +139,11 @@ def build_sprites_manifest_105a(
         parent_hierarchy=parent_hierarchy,
     )
     doc["Schema_Version"] = "2.0.0-105"
+    fields = doc.get("Fields", [])
+    if not fields or fields[0].get("name") != "spr_uuid":
+        doc["Fields"] = [
+            {"name": "spr_uuid", "type": "string", "required": True, "primary_key": True},
+            *fields,
+        ]
+    Path(output_path).write_text(json.dumps(doc, indent=2), encoding="utf-8")
     return doc

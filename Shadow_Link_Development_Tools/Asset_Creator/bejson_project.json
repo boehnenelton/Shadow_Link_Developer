@@ -4,11 +4,11 @@
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "e4a2b1c8-1111-4000-8000-000000000001",
   "Project_Name": "Gaming_Editor_Asset_Development",
-  "Project_Modified_Date": "2026-11-24",
+  "Project_Modified_Date": "2026-11-30",
   "Project_Description": "Dedicated standalone game asset development laboratory, archery combat animator, and dynamic projectile impact engine for BEJSON 105a.",
   "Schema_Version": "1.8.0",
   "Project_Version": "1.1.1",
-  "Package_Version": 103,
+  "Package_Version": 104,
   "Project_GUID": "GUID_PLACEHOLDER",
   "Versioned_UUID": "918763b0-59b7-4353-a83b-cb863d301cbd",
   "Is_Registered": false,
@@ -82,13 +82,10 @@
   ],
   "Values": [
     [
-      "1.1.1 | 2026-11-24 | Synchronize libraries_105 v5.9.23 PKG135 Gaming_Editors Core & Validator pair; integrate lib_bejson_asset_base64_converter with gaming_editors_core_build_sprites_manifest_105a and dual-section exports; normalize 6 SS2-compatible combat & sprite manifests."
-    ],
-    [
       "Gaming_Editor_Asset_Development",
       "1.1.0",
       "101",
-      "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Tools/Asset_Creator",
+      "Shadow_Link_Development_Tools/Asset_Creator",
       "GUID_PLACEHOLDER",
       "3bdada39-5eb6-421d-afdd-d5127c79d58e",
       "e4a2b1c8-1111-4000-8000-000000000001",
@@ -102,6 +99,6 @@
       "2026-11-22"
     ]
   ],
-  "Project_Root_Path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Tools/Asset_Creator",
+  "Project_Root_Path": "Shadow_Link_Development_Tools/Asset_Creator",
   "Last_Modified": "2026-11-24T04:42:17Z"
 }

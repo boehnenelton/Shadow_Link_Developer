@@ -110,7 +110,7 @@ class TestAssetBase64Converter(unittest.TestCase):
         self.assertEqual(len(doc["Values"]), 1)
         row = doc["Values"][0]
         # Check that row length equals fields count
-        self.assertEqual(len(row), len(doc["Fields"]) + 1)
+        self.assertEqual(len(row), len(doc["Fields"]))
         self.assertEqual(row[3], "shadow_link_bow")
         self.assertEqual(row[10], "data:image/png;base64,ABCDEF123456")
 

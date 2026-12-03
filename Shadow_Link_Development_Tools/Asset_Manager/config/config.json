@@ -1,9 +1,9 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104a",
+  "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
-  "game_root_path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link-PKG160",
-  "asset_source_path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Tools/Asset_Creator/exports",
+  "game_root_path": "../../Shadow_Link_Awakeing",
+  "asset_source_path": "../Asset_Creator/exports",
   "server_host": "127.0.0.1",
   "server_port": 5055,
   "auto_backup_manifests": true,

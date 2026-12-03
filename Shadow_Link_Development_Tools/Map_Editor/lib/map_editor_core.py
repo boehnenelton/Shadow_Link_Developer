@@ -74,16 +74,24 @@ def resolve_doc_field_map(doc: Dict[str, Any]) -> Dict[str, int]:
     return field_map
 
 
+
+def _resolve_rel_cfg_path(raw_path: str, base_dir: str) -> str:
+    if not raw_path:
+        return raw_path
+    if os.path.isabs(raw_path):
+        return raw_path
+    return os.path.normpath(os.path.join(base_dir, raw_path))
+
 def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     """Load JSON configuration with dynamic fallbacks."""
     target_path = config_path or DEFAULT_CONFIG_PATH
     if not os.path.isfile(target_path):
         return {
             "Format": "BEJSON",
-            "Format_Version": "104a",
+            "Format_Version": "105a",
             "Format_Creator": "Elton Boehnen",
-            "game_root_path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Awakeing",
-            "asset_source_path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Development_Tools/Asset_Creator/exports",
+            "game_root_path": _resolve_rel_cfg_path("../../Shadow_Link_Awakeing", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+            "asset_source_path": _resolve_rel_cfg_path("../Asset_Creator/exports", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
             "server_host": "127.0.0.1",
             "server_port": 5056,
             "default_tile_size_px": 16,
@@ -91,7 +99,13 @@ def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
             "default_chunk_rows": 16
         }
     with open(target_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        _cfg = json.load(f)
+        _tool_base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if isinstance(_cfg, dict):
+            for _pk in ("game_root_path", "asset_source_path"):
+                if isinstance(_cfg.get(_pk), str) and _cfg[_pk]:
+                    _cfg[_pk] = _resolve_rel_cfg_path(_cfg[_pk], _tool_base)
+        return _cfg
 
 
 def save_config(cfg: Dict[str, Any], config_path: Optional[str] = None) -> None:

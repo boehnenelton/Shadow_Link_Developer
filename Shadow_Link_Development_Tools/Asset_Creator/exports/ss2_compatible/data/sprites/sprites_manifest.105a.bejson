@@ -13,6 +13,12 @@
   ],
   "Fields": [
     {
+      "name": "spr_uuid",
+      "type": "string",
+      "required": true,
+      "primary_key": true
+    },
+    {
       "name": "spr_record_type",
       "type": "string",
       "field_uuid": "559159db-177a-4d14-8fc5-2a155003bfb7"

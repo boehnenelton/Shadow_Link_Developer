@@ -1,0 +1,24 @@
+## SS2 Development Repo
+
+### task 1
+Create a graphic studio app in tools, copy the core, graphics and a new graphics_gaming lib family
+
+the traffic studio will be a flask at that will actually load a canvas live and start a server you'll be able to play pause or stop and actually watch each frame of the video on the canvas which is really just the schema  animation library schema beJSON
+
+the new gaming graphics library setup actual  templates testing spreads and animations managing them injecting them in the game etc
+
+### task 3
+create the 4 swords you will aquire in the game, grabable to  test them in debug mode
+
+add more satisfying sounds to combat  heavier slower woosh higher level sword
+
+### task 4
+create a crossbow make it dark evil looking links color, slower fire rate heavier damage and knock back available in debug mode
+### task5
+integrate better and damage taking sounds stunning sounds
+
+## task 5 design 4 tunics retrievable in debug mode
+
+### task 6
+Begin designing common world objects sprites and chairs girls tables that you can see anywhere not bione dependent. in common world items
+## SS2 GAME REPO

@@ -44,6 +44,32 @@ def get_configured_port() -> int:
     return 5055
 
 
+
+
+def _kill_process_group(pid: int) -> None:
+    """Terminate an entire background process group cleanly on startup failure."""
+    try:
+        os.killpg(os.getpgid(pid), signal.SIGTERM)
+    except Exception:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except Exception:
+            pass
+
+
+def _pid_matches_app(pid: int) -> bool:
+    """Guard against PID reuse by verifying /proc/{pid}/cmdline references this app."""
+    try:
+        cmdline_path = f"/proc/{pid}/cmdline"
+        if os.path.isfile(cmdline_path):
+            with open(cmdline_path, "rb") as f:
+                raw = f.read().replace(b"\x00", b" ").decode("utf-8", errors="ignore")
+            return "app.py" in raw or os.path.basename(SCRIPT_PATH) in raw
+    except Exception:
+        pass
+    return True
+
+
 def get_pid() -> Optional[int]:
     """Retrieve running process ID from .server.pid if valid."""
     if not os.path.isfile(PID_FILE):
@@ -53,6 +79,12 @@ def get_pid() -> Optional[int]:
             pid = int(f.read().strip())
         # Check if process exists and matches python/app.py
         os.kill(pid, 0)
+        if not _pid_matches_app(pid):
+            try:
+                os.remove(PID_FILE)
+            except OSError:
+                pass
+            return None
         return pid
     except (ValueError, OSError, ProcessLookupError):
         # Process dead or stale file
@@ -127,7 +159,7 @@ def start_server(port: Optional[int] = None, open_browser: bool = True) -> bool:
         stdout=log_handle,
         stderr=subprocess.STDOUT,
         cwd=SCRIPT_PATH,
-        preexec_fn=os.setsid if hasattr(os, "setsid") else None
+        start_new_session=True if hasattr(os, "setsid") else None
     )
 
     with open(PID_FILE, "w", encoding="utf-8") as f:
@@ -147,6 +179,9 @@ def start_server(port: Optional[int] = None, open_browser: bool = True) -> bool:
 
     _ui("[ERROR] Server failed to answer health check within timeout.")
     stop_server()
+    _pid_fail = get_pid()
+    if _pid_fail:
+        _kill_process_group(_pid_fail)
     return False
 
 

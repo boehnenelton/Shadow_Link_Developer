@@ -4,11 +4,11 @@
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "f1b2c3d4-2222-4000-8000-000000000003",
   "Project_Name": "Map_Editor_Studio",
-  "Project_Modified_Date": "2026-11-25",
+  "Project_Modified_Date": "2026-11-30",
   "Project_Description": "Dual-toolbar BEHTML map editor, chunk loader, tile graphic asset painter, and BEJSON 105 matrix synchronization studio.",
   "Schema_Version": "1.8.0",
   "Project_Version": "1.1.0",
-  "Package_Version": 101,
+  "Package_Version": 102,
   "Project_GUID": "GUID_PLACEHOLDER",
   "Versioned_UUID": "7f4a2198-9c12-4e85-b6a3-3d91f0e82c11",
   "Is_Registered": false,
@@ -82,20 +82,14 @@
   ],
   "Values": [
     [
-      "1.1.0 | 2026-11-25 | Added targeted-chunk Procedural & AI_Core Generation Engine (map_editor_procgen.py), standalone 49-col CLI test utility (procgen_cli.py), bundled Lib_PY/AI_Core, expanded 20-tile biome catalog, and wired ProcGen dual-toolbar controls."
-    ],
-    [
-      "1.0.0 | 2026-11-25 | Initial release of Map Editor Studio adopting canonical BEHTML dual-toolbar template, dynamic chunk loader, tile graphic asset painter, and BEJSON 105 persistence."
-    ],
-    [
       "Map_Editor_Studio",
       "1.1.0",
       "101",
-      "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Development_Tools/Map_Editor",
+      "Shadow_Link_Development_Tools/Map_Editor",
       "GUID_PLACEHOLDER",
       "7f4a2198-9c12-4e85-b6a3-3d91f0e82c11",
       "f1b2c3d4-2222-4000-8000-000000000003",
-      "Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton",
+      "Elton Boehnen \u00b7 boehnenelton2024@gmail.com \u00b7 boehnenelton2024.pages.dev \u00b7 github.com/boehnenelton",
       "Dual-toolbar BEHTML map editor, chunk loader, tile graphic asset painter, procedural biome generator, and BEJSON 105 matrix synchronization studio.",
       "app",
       "Active",
@@ -105,6 +99,6 @@
       "2026-11-25"
     ]
   ],
-  "Project_Root_Path": "/storage/emulated/0/Admin/Dev/Repos/Shadow_Link_Developer/Shadow_Link_Development_Tools/Map_Editor",
+  "Project_Root_Path": "Shadow_Link_Development_Tools/Map_Editor",
   "Last_Modified": "2026-11-25T04:24:00Z"
 }
